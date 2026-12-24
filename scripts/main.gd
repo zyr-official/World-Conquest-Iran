@@ -843,12 +843,12 @@ func _send_gift() -> void:
 	if target.is_empty() or int(target.get("owner", 1)) == 0:
 		_set_status("برای ارسال هدیه یک کشور دیگر را انتخاب کن.")
 		return
-	const GIFT_COST := 75
-	if gold < GIFT_COST:
+	var gift_cost := 75
+	if gold < gift_cost:
 		_set_status("برای ارسال هدیه به ۷۵ طلا نیاز داری.")
 		return
-	gold -= GIFT_COST
-	target["gold"] = int(target.get("gold", 0)) + GIFT_COST
+	gold -= gift_cost
+	target["gold"] = int(target.get("gold", 0)) + gift_cost
 	target["stability"] = mini(100, int(target.get("stability", 70)) + 5)
 	diplomacy[selected_id] = "gift"
 	diplomacy_turns[selected_id] = 2
