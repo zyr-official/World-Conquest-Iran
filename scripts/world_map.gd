@@ -452,6 +452,16 @@ func _draw_battles() -> void:
 		draw_string(ThemeDB.fallback_font, snapped_marker + Vector2(11, 3), force_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#fff2c7"))
 		draw_rect(Rect2(finish - Vector2(5, 5), Vector2(10, 10)), Color("#211b17"))
 		draw_rect(Rect2(finish - Vector2(3, 3), Vector2(6, 6)), route_color)
+		if progress >= 0.72:
+			var impact_phase := clampf((progress - 0.72) / 0.28, 0.0, 1.0)
+			var impact_radius := 5.0 + impact_phase * 15.0
+			var impact_color := Color("#ffd36b") if sprite_frame == 0 else Color("#ed7951")
+			impact_color.a = 1.0 - impact_phase * 0.65
+			for spark in range(8):
+				var spark_angle := TAU * float(spark) / 8.0
+				var spark_pos := finish + Vector2(cos(spark_angle), sin(spark_angle)) * impact_radius
+				var spark_pixel := Vector2(round(spark_pos.x / 4.0) * 4.0, round(spark_pos.y / 4.0) * 4.0)
+				draw_rect(Rect2(spark_pixel - Vector2(2, 2), Vector2(4, 4)), impact_color)
 
 func _draw_artillery_salvo(start: Vector2, finish: Vector2, progress: float, artillery_count: int) -> void:
 	var distance := start.distance_to(finish)
