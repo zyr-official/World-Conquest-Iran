@@ -199,6 +199,17 @@ func _apply_drag(position: Vector2) -> void:
 		queue_redraw()
 	last_pointer = position
 
+func zoom_in() -> void:
+	_zoom_at(size * 0.5, 1.25)
+
+func zoom_out() -> void:
+	_zoom_at(size * 0.5, 0.8)
+
+func reset_view() -> void:
+	zoom = 1.0
+	pan = Vector2.ZERO
+	queue_redraw()
+
 func _zoom_at(point: Vector2, factor: float) -> void:
 	var previous_zoom := zoom
 	zoom = clampf(zoom * factor, 1.0, 4.5)
