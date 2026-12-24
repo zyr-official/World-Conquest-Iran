@@ -204,18 +204,32 @@ func _draw_pixel_terrain(polygon: PackedVector2Array, base: Color, country_id: S
 	var country_seed := absi(country_id.hash())
 	for gy in range(start_y, end_y):
 		for gx in range(start_x, end_x):
-			var center := Vector2((float(gx) + 0.5) * TERRAIN_TILE, (float(gy) + 0.5) * TERRAIN_TILE)
+			var tile_origin := Vector2(gx, gy) * TERRAIN_TILE
+			var center := tile_origin + Vector2(TERRAIN_TILE * 0.5, TERRAIN_TILE * 0.5)
 			if not Geometry2D.is_point_in_polygon(center, polygon):
 				continue
-			var variation := absi(country_seed + gx * 92821 + gy * 68917) % 13
+			var variation := absi(country_seed + gx * 92821 + gy * 68917) % 17
 			var tile_color := base
 			if variation <= 3:
 				tile_color = base.lightened(0.10)
-			elif variation >= 10:
+			elif variation >= 13:
 				tile_color = base.darkened(0.12)
-			draw_rect(Rect2(Vector2(gx, gy) * TERRAIN_TILE, Vector2(TERRAIN_TILE, TERRAIN_TILE)), tile_color)
-			if variation == 5:
-				draw_rect(Rect2(Vector2(gx, gy) * TERRAIN_TILE + Vector2(2, 2), Vector2(3, 3)), base.lightened(0.18))
+			draw_rect(Rect2(tile_origin, Vector2(TERRAIN_TILE, TERRAIN_TILE)), tile_color)
+			# Small terrain motifs make the map read as a tiled pixel-art world.
+			if variation == 4 or variation == 5:
+				var tree_color := Color("#315b3d") if variation == 4 else Color("#416b43")
+				draw_rect(Rect2(tile_origin + Vector2(2, 1), Vector2(4, 3)), tree_color)
+				draw_rect(Rect2(tile_origin + Vector2(3, 4), Vector2(2, 3)), Color("#594b32"))
+			elif variation == 8:
+				var hill_color := base.lightened(0.22)
+				draw_rect(Rect2(tile_origin + Vector2(1, 4), Vector2(6, 2)), hill_color)
+				draw_rect(Rect2(tile_origin + Vector2(3, 2), Vector2(3, 2)), hill_color)
+			elif variation == 10 or variation == 11:
+				var field_color := Color("#b5a45e") if base.get_luminance() < 0.48 else base.darkened(0.16)
+				draw_rect(Rect2(tile_origin + Vector2(1, 2), Vector2(6, 1)), field_color)
+				draw_rect(Rect2(tile_origin + Vector2(1, 5), Vector2(6, 1)), field_color)
+			elif variation == 15:
+				draw_rect(Rect2(tile_origin + Vector2(2, 2), Vector2(3, 3)), base.lightened(0.18))
 
 func _draw_infrastructure_details() -> void:
 	for country_id in country_details.keys():
