@@ -534,9 +534,8 @@ func _run_ai_realtime() -> void:
 		"duration": BATTLE_DURATION * rng.randf_range(0.85, 1.2),
 		"attacker_owner": 1
 	})
-	_set_status("هشدار! %s از %s به %s حمله کرد." % [
+	_set_status("هشدار! %s به %s حمله کرد." % [
 		str(source.get("name", "رقیب")),
-		str(source.get("name", "")),
 		str(target.get("name", "قلمرو تو"))
 	])
 	_refresh()
