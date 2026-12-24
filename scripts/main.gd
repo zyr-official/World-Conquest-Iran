@@ -50,6 +50,7 @@ var ai_decision_timer := 3.5
 var diplomacy: Dictionary = {}
 var diplomacy_turns: Dictionary = {}
 var pending_building := ""
+var building_card_buttons: Dictionary = {}
 var research_points := 0
 var technology_level := 0
 var research_levels: Dictionary = {"weapons": 0, "defense": 0, "logistics": 0, "economy": 0, "population": 0, "artillery": 0}
@@ -690,6 +691,7 @@ func _add_building_card(parent: Control, building_key: String) -> void:
 	button.add_theme_stylebox_override("pressed", _pixel_style(Color("#8a642e")))
 	button.pressed.connect(func() -> void: _begin_building(building_key))
 	parent.add_child(button)
+	building_card_buttons[building_key] = button
 
 func _build_naval_unit(unit_type: String) -> void:
 	var country := _country(selected_id)
@@ -1612,6 +1614,13 @@ func _set_status(message: String) -> void:
 func _refresh() -> void:
 	if gold_label == null:
 		return
+	for building_key in building_card_buttons.keys():
+		var selected_building_country := _country(selected_id)
+		var current_level := int(selected_building_country.get(str(building_key) + "_level", 0)) if not selected_building_country.is_empty() else 0
+		var next_cost := int(BUILDING_COSTS.get(building_key, 999999)) * (current_level + 1)
+		var card: Button = building_card_buttons[building_key]
+		card.text = "%s %s\nسطح %d → %d\n%d طلا" % [str(BUILDING_ICONS.get(building_key, "🏗️")), str(BUILDING_NAMES.get(building_key, building_key)), current_level, mini(5, current_level + 1), next_cost]
+		card.disabled = current_level >= 5
 	gold_label.text = "طلا: %d" % gold
 	manpower_label.text = "نیروی انسانی: %d" % manpower
 	turn_label.text = "نوبت %d" % turn
