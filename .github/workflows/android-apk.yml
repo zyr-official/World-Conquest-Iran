@@ -37,7 +37,14 @@ jobs:
       - name: Install Android SDK packages
         run: |
           set -euo pipefail
+          set +e
           yes | sdkmanager --licenses
+          sdk_status=${PIPESTATUS[1]}
+          set -e
+          if [ "$sdk_status" -ne 0 ]; then
+            echo "sdkmanager --licenses failed with exit code $sdk_status"
+            exit "$sdk_status"
+          fi
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;23.2.8568313"
 
       - name: Set up Godot 4.3 and export templates
