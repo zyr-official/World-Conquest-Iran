@@ -73,7 +73,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/World-Conquest-Iran.apk
+          godot --headless --verbose --path . --export-debug "Android" build/World-Conquest-Iran.apk 2>&1 | tee build/android-export.log
           test -s build/World-Conquest-Iran.apk
 
       - name: Upload APK
