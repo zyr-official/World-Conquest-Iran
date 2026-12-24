@@ -13,7 +13,7 @@ var manpower := 120
 var turn := 1
 var selected_id := "IRN"
 var countries: Array[Dictionary] = []
-var country_buttons: Dictionary = {}
+var country_buttons: Dictionary = {}\nvar world_map: Control
 var gold_label: Label
 var manpower_label: Label
 var turn_label: Label
@@ -103,20 +103,12 @@ func _build_ui() -> void:
 	map_hint.add_theme_color_override("font_color", TEXT)
 	map_box.add_child(map_hint)
 
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 7)
-	grid.add_theme_constant_override("v_separation", 7)
-	map_box.add_child(grid)
-	for c in countries:
-		var id := str(c.get("id", ""))
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(0, 72)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 15)
-		b.pressed.connect(_select_country.bind(id))
-		grid.add_child(b)
-		country_buttons[id] = b
+	world_map = preload("res://scripts/world_map.gd").new()
+	world_map.custom_minimum_size = Vector2(0, 310)
+	world_map.country_selected.connect(_on_map_country_selected)
+	map_box.add_child(world_map)
+	world_map.set_campaign_state(countries, selected_id)
+	country_buttons.clear()
 
 	var info_panel := PanelContainer.new()
 	info_panel.add_theme_stylebox_override("panel", _style(PANEL, 12))
@@ -178,6 +170,12 @@ func _country(id: String) -> Dictionary:
 		if str(c.get("id", "")) == id:
 			return c
 	return {}
+
+func _on_map_country_selected(id: String) -> void:
+	if _country(id).is_empty():
+		_set_status("این کشور در نسخه فعلی قابل بازی نیست؛ در نقشه فقط نمایش داده می‌شود.")
+		return
+	_select_country(id)
 
 func _select_country(id: String) -> void:
 	selected_id = id
