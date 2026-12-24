@@ -65,6 +65,8 @@ func _draw() -> void:
 		var fill := LAND
 		if owner == 0:
 			fill = OWN
+		elif owner == 1:
+			fill = ENEMY
 		if id == selected_id:
 			fill = SELECTED
 		for ring in feature.get("rings", []):
