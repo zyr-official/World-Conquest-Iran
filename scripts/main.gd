@@ -13,7 +13,8 @@ var manpower := 120
 var turn := 1
 var selected_id := "IRN"
 var countries: Array[Dictionary] = []
-var country_buttons: Dictionary = {}\nvar world_map: Control
+var country_buttons: Dictionary = {}
+var world_map: Control
 var gold_label: Label
 var manpower_label: Label
 var turn_label: Label
