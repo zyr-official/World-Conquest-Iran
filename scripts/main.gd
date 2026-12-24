@@ -25,6 +25,7 @@ func _ready() -> void:
 	rng.randomize()
 	_load_country_data()
 	_build_ui()
+	_select_country(selected_id)
 	_refresh()
 
 func _load_country_data() -> void:
