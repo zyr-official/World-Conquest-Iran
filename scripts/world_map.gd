@@ -63,7 +63,16 @@ func set_campaign_state(country_list: Array, current_selection: String) -> void:
 				"factory": int(country.get("factory_level", country.get("industry_level", 0))),
 				"lab": int(country.get("lab_level", 0)),
 				"base": int(country.get("air_base_level", 0)),
-				"port": int(country.get("port_level", 0))
+				"port": int(country.get("port_level", 0)),
+				"farm": int(country.get("farm_level", 0)),
+				"market": int(country.get("market_level", 0)),
+				"shipyard": int(country.get("shipyard_level", 0)),
+				"barracks": int(country.get("barracks_level", 0)),
+				"fortress": int(country.get("fortress_level", 0)),
+				"radar": int(country.get("radar_level", 0)),
+				"missile": int(country.get("missile_silo_level", 0)),
+				"air_defense": int(country.get("air_defense_level", 0)),
+				"artillery_depot": int(country.get("artillery_depot_level", 0))
 			}
 	selected_id = current_selection
 	queue_redraw()
@@ -141,8 +150,34 @@ func _draw() -> void:
 			draw_colored_polygon(points, fill)
 			draw_polyline(points, BORDER, 1.5, false)
 	_draw_country_labels()
+	_draw_building_markers()
 	_draw_battles()
 	_draw_legend()
+
+func _draw_building_markers() -> void:
+	var font := ThemeDB.fallback_font
+	for country_id in country_details.keys():
+		var details: Dictionary = country_details[country_id]
+		if int(owners.get(country_id, 1)) != 0:
+			continue
+		if country_id != selected_id and zoom < 1.35:
+			continue
+		var center := _country_center(str(country_id))
+		if center == Vector2.ZERO or not Rect2(Vector2.ZERO, size).has_point(center):
+			continue
+		var markers: Array[String] = []
+		var marker_data := [["farm", "F"], ["factory", "I"], ["market", "$"], ["lab", "R"], ["city", "C"], ["port", "P"], ["shipyard", "S"], ["barracks", "B"], ["fortress", "D"], ["missile", "M"], ["air_defense", "A"], ["radar", "R"], ["artillery_depot", "T"]]
+		for pair in marker_data:
+			var level := int(details.get(str(pair[0]), 0))
+			if level > 0:
+				markers.append(str(pair[1]) + str(level))
+		if markers.is_empty():
+			continue
+		var shown := " ".join(markers.slice(0, 5))
+		var text_size := font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 7)
+		var rect := Rect2(center.x - text_size.x * 0.5 - 3, center.y + 8, text_size.x + 6, 12)
+		draw_rect(rect, Color("#101827ee"))
+		draw_string(font, Vector2(rect.position.x + 3, rect.position.y + 9), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("#f4d27a"))
 
 func _draw_country_labels() -> void:
 	var font := ThemeDB.fallback_font
