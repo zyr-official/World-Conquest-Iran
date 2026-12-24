@@ -8,7 +8,7 @@ This repository currently contains an early playable prototype and foundational 
 - [x] Initial country database (24 entries; not a complete geographic map)
 - [x] AI turn decision foundation
 - [x] Save/load utility foundation
-- [ ] Complete world map geometry and accurate borders
+- [x] World map with simplified Natural Earth country outlines (176 countries)\n- [x] Tap-to-select the 24 currently playable countries on the map\n- [ ] Higher-resolution borders and full playable country database
 - [ ] Country selection and campaign setup
 - [ ] Full economy, population, stability and research simulation
 - [ ] Diplomacy, alliances, treaties and peace negotiations
