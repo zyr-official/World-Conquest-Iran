@@ -72,7 +72,7 @@ func set_campaign_state(country_list: Array, current_selection: String) -> void:
 				"barracks": int(country.get("barracks_level", 0)),
 				"fortress": int(country.get("fortress_level", 0)),
 				"radar": int(country.get("radar_level", 0)),
-				"missile": int(country.get("missile_silo_level", 0)),
+				"missile_silo": int(country.get("missile_silo_level", 0)),
 				"air_defense": int(country.get("air_defense_level", 0)),
 				"artillery_depot": int(country.get("artillery_depot_level", 0)),
 				"units": country.get("units", {}).duplicate(true),
