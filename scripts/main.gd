@@ -20,7 +20,7 @@ var manpower_label: Label
 var turn_label: Label
 var info_label: Label
 var status_label: Label
-var rng := RandomNumberGenerator.new()\nvar campaign_started := true
+var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	rng.randomize()
@@ -186,6 +186,22 @@ func _select_country(id: String) -> void:
 	var owner_name := "بازیکن" if int(c.owner) == 0 else "رقیب"
 	info_label.text = "%s  |  پایتخت: %s\nکنترل: %s  |  نیرو: %d  |  درآمد هر نوبت: %d" % [c.name, c.capital, owner_name, int(c.troops), int(c.income)]
 	_refresh()
+
+func _start_with_selected_country() -> void:
+	var chosen := _country(selected_id)
+	if chosen.is_empty():
+		_set_status("ابتدا یک کشور را از روی نقشه انتخاب کن.")
+		return
+	for c in countries:
+		c["owner"] = 1
+		c["gold"] = 0
+	chosen["owner"] = 0
+	chosen["troops"] = max(60, int(chosen.get("army", 60)))
+	gold = max(120, int(chosen.get("income", 10)) * 8)
+	manpower = 120
+	turn = 1
+	_set_status("بازی جدید آغاز شد؛ کشور شما: %s" % chosen.name)
+	_select_country(selected_id)
 
 func _recruit() -> void:
 	var c := _country(selected_id)
