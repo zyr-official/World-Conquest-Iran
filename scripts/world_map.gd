@@ -49,10 +49,13 @@ func set_campaign_state(country_list: Array, current_selection: String) -> void:
 
 func _project(lon: float, lat: float) -> Vector2:
 	var usable := Rect2(8, 8, max(1.0, size.x - 16), max(1.0, size.y - 16))
-	var x := (lon + 180.0) / 360.0
+	var scale := minf(usable.size.x / 360.0, usable.size.y / (view_max_lat - view_min_lat))
+	var map_size := Vector2(360.0 * scale, (view_max_lat - view_min_lat) * scale)
+	var offset := usable.position + (usable.size - map_size) * 0.5
+	var x := (lon + 180.0) * scale
 	var clamped_lat := clampf(lat, view_min_lat, view_max_lat)
-	var y := (view_max_lat - clamped_lat) / (view_max_lat - view_min_lat)
-	return Vector2(usable.position.x + x * usable.size.x, usable.position.y + y * usable.size.y)
+	var y := (view_max_lat - clamped_lat) * scale
+	return offset + Vector2(x, y)
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), OCEAN)
