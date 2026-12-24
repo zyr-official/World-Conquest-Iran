@@ -78,3 +78,30 @@ static func naval_icon(kind: String) -> Texture2D:
 	else:
 		_block(image, 12, 8, 8, 5, Color("#c7a46c"))
 	return ImageTexture.create_from_image(image)
+
+static func unit_icon(kind: String) -> Texture2D:
+	var image := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	if kind == "soldier":
+		_block(image, 13, 3, 7, 7, Color("#e0b47b"))
+		_block(image, 10, 9, 13, 4, Color("#4e8a54"))
+		_block(image, 8, 13, 17, 10, Color("#557b49"))
+		_block(image, 10, 22, 5, 7, Color("#51403a"))
+		_block(image, 19, 22, 5, 7, Color("#51403a"))
+		_block(image, 7, 8, 18, 3, Color("#c7a24d"))
+		_block(image, 21, 11, 3, 12, Color("#c5cbd0"))
+	elif kind == "tank":
+		_block(image, 3, 18, 26, 9, Color("#456b3d"))
+		_block(image, 7, 14, 18, 6, Color("#6f9850"))
+		_block(image, 12, 10, 9, 5, Color("#89a85c"))
+		_block(image, 18, 11, 11, 2, Color("#424b39"))
+		for x in [7, 14, 21]:
+			_block(image, x, 24, 4, 3, Color("#29332b"))
+	else:
+		_block(image, 4, 21, 24, 5, Color("#4c5963"))
+		_block(image, 9, 14, 14, 8, Color("#a7b7bb"))
+		_block(image, 14, 6, 4, 10, Color("#d7e1df"))
+		_block(image, 10, 9, 12, 3, Color("#d7e1df"))
+		_block(image, 16, 2, 2, 6, Color("#bd5148"))
+	_block(image, 2, 28, 28, 2, INK)
+	return ImageTexture.create_from_image(image)
