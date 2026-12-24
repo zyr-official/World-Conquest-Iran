@@ -61,6 +61,7 @@ var daily_challenge_completed := false
 var daily_challenge_date := ""
 var daily_challenge_rule := ""
 var daily_challenge_streak := 0
+var daily_last_completed_date := ""
 const DAILY_CHALLENGE_GOAL := 8
 const COASTAL_COUNTRIES := {"IRN": true, "USA": true, "CAN": true, "MEX": true, "BRA": true, "ARG": true, "CHL": true, "PER": true, "COL": true, "VEN": true, "GBR": true, "FRA": true, "ESP": true, "PRT": true, "ITA": true, "DEU": true, "NLD": true, "BEL": true, "NOR": true, "SWE": true, "FIN": true, "DNK": true, "POL": true, "UKR": true, "RUS": true, "TUR": true, "GRC": true, "EGY": true, "LBY": true, "TUN": true, "DZA": true, "MAR": true, "MRT": true, "SEN": true, "GHA": true, "CIV": true, "NGA": true, "CMR": true, "GAB": true, "AGO": true, "NAM": true, "ZAF": true, "MOZ": true, "TZA": true, "KEN": true, "SOM": true, "ERI": true, "DJI": true, "SDN": true, "SAU": true, "YEM": true, "OMN": true, "PAK": true, "IND": true, "BGD": true, "MMR": true, "THA": true, "KHM": true, "VNM": true, "MYS": true, "SGP": true, "IDN": true, "PHL": true, "CHN": true, "PRK": true, "KOR": true, "JPN": true, "AUS": true, "NZL": true, "PNG": true, "FJI": true, "CUB": true, "HTI": true, "DOM": true, "JAM": true, "ISL": true, "IRL": true, "HRV": true, "ALB": true, "MNE": true, "EST": true, "LVA": true, "LTU": true, "GEO": true, "AZE": true, "KWT": true, "QAT": true, "BHR": true, "IRQ": true, "ISR": true, "LBN": true, "SYR": true, "JOR": true}
 const UNIT_DATA := {
@@ -852,7 +853,13 @@ func _complete_daily_challenge() -> void:
 	_award_progress(100)
 	if not medals.has("قهرمان چالش روزانه"):
 		medals.append("قهرمان چالش روزانه")
-	_log_event("چالش روزانه کامل شد؛ ۲۰۰ طلا و ۱۰۰ XP جایزه گرفتی.")
+	var today := Time.get_date_dict_from_system()
+	var yesterday_unix := Time.get_unix_time_from_datetime_dict(today) - 86400
+	var yesterday := Time.get_datetime_dict_from_unix_time(yesterday_unix)
+	var yesterday_key := "%04d-%02d-%02d" % [int(yesterday.get("year", 0)), int(yesterday.get("month", 0)), int(yesterday.get("day", 0))]
+	daily_challenge_streak = daily_challenge_streak + 1 if daily_last_completed_date == yesterday_key else 1
+	daily_last_completed_date = daily_challenge_date
+	_log_event("چالش روزانه کامل شد؛ ۲۰۰ طلا و ۱۰۰ XP جایزه گرفتی. زنجیره: %d روز." % daily_challenge_streak)
 	_set_status("چالش روزانه کامل شد! ۲۰۰ طلا، ۱۰۰ XP و مدال ویژه دریافت کردی.")
 	_refresh()
 
@@ -870,7 +877,7 @@ func _check_victory() -> void:
 		for daily_country in countries:
 			if int(daily_country.get("owner", 1)) == 0:
 				daily_owned += 1
-			if daily_owned >= DAILY_CHALLENGE_GOAL:
+		if daily_owned >= DAILY_CHALLENGE_GOAL:
 			_complete_daily_challenge()
 	if campaign_won:
 		return
@@ -1306,7 +1313,7 @@ func _run_ai_realtime() -> void:
 	_refresh()
 
 func _save_game() -> void:
-	var state := {"gold": gold, "manpower": manpower, "turn": turn, "selected_id": selected_id, "countries": countries, "active_battles": active_battles, "ceasefire_remaining": ceasefire_remaining, "diplomacy": diplomacy, "diplomacy_turns": diplomacy_turns, "research_points": research_points, "technology_level": technology_level, "research_levels": research_levels, "event_log": event_log, "experience": experience, "player_rank": player_rank, "medals": medals, "active_reclaims": active_reclaims, "victory_threshold": victory_threshold, "campaign_won": campaign_won, "daily_challenge_active": daily_challenge_active, "daily_challenge_completed": daily_challenge_completed, "daily_challenge_date": daily_challenge_date, "daily_challenge_rule": daily_challenge_rule, "daily_challenge_streak": daily_challenge_streak}
+	var state := {"gold": gold, "manpower": manpower, "turn": turn, "selected_id": selected_id, "countries": countries, "active_battles": active_battles, "ceasefire_remaining": ceasefire_remaining, "diplomacy": diplomacy, "diplomacy_turns": diplomacy_turns, "research_points": research_points, "technology_level": technology_level, "research_levels": research_levels, "event_log": event_log, "experience": experience, "player_rank": player_rank, "medals": medals, "active_reclaims": active_reclaims, "victory_threshold": victory_threshold, "campaign_won": campaign_won, "daily_challenge_active": daily_challenge_active, "daily_challenge_completed": daily_challenge_completed, "daily_challenge_date": daily_challenge_date, "daily_challenge_rule": daily_challenge_rule, "daily_challenge_streak": daily_challenge_streak, "daily_last_completed_date": daily_last_completed_date}
 	var result: Error = SaveManager.save_campaign(state)
 	_set_status("بازی ذخیره شد." if result == OK else "ذخیره بازی ناموفق بود.")
 
@@ -1355,6 +1362,7 @@ func _load_game() -> void:
 	daily_challenge_date = str(state.get("daily_challenge_date", ""))
 	daily_challenge_rule = str(state.get("daily_challenge_rule", ""))
 	daily_challenge_streak = int(state.get("daily_challenge_streak", 0))
+	daily_last_completed_date = str(state.get("daily_last_completed_date", ""))
 	_set_status("ذخیره بازی بارگذاری شد.")
 	_select_country(selected_id)
 	_refresh()
