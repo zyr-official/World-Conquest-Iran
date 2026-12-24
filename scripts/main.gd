@@ -448,8 +448,12 @@ func _make_label(parent: Control, value: String) -> Label:
 
 func _add_action(parent: Control, caption: String, callback: Callable) -> void:
 	var button := Button.new()
-	button.text = caption
-	button.custom_minimum_size = Vector2(0, 42)
+	button.text = caption.replace("⚓ ", "").replace("🚢 ", "")
+	if caption.contains("ناو جنگی"):
+		button.icon = PIXEL_ART.naval_icon("warship")
+	elif caption.contains("ناو ترابری"):
+		button.icon = PIXEL_ART.naval_icon("transport")
+	button.custom_minimum_size = Vector2(0, 48)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size", 11)
 	button.add_theme_color_override("font_color", Color("#f4f0d8"))
