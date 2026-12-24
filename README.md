@@ -4,7 +4,7 @@ A mobile-first grand strategy prototype built with Godot 4.3 and GDScript.
 
 ## Current prototype
 - Android-first responsive UI
-- Selectable territories
+- Interactive world map with 176 simplified country outlines\n- Tap-to-select 24 playable campaign countries
 - Turn-based economy and army recruitment
 - Adjacent-territory conquest loop
 - Local single-player foundation
@@ -13,7 +13,7 @@ A mobile-first grand strategy prototype built with Godot 4.3 and GDScript.
 Open this folder in Godot 4.3 or newer and run the main scene.
 
 ## Roadmap
-1. Replace prototype territory layout with a geographic world map and country data.
+1. Expand the playable country database and improve geographic detail.
 2. Add AI nations and diplomacy.
 3. Add naval, air, artillery and missile systems.
 4. Add save/load and campaign setup.
