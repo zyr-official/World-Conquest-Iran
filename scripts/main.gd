@@ -37,6 +37,7 @@ var info_label: Label
 var status_label: Label
 var rng := RandomNumberGenerator.new()
 var active_battles: Array[Dictionary] = []
+var active_reclaims: Array[Dictionary] = []
 var battle_clock := 0.0
 var ceasefire_remaining := START_CEASEFIRE
 var attack_force_ratio := 0.65
@@ -77,6 +78,7 @@ func _process(delta: float) -> void:
 	if battle_clock >= 0.25:
 		battle_clock = 0.0
 		_update_battles()
+		_update_reclaims()
 		_update_battle_display()
 	if ceasefire_remaining <= 0.0:
 		ai_decision_timer -= delta
@@ -413,6 +415,9 @@ func _on_map_country_selected(id: String) -> void:
 		return
 	if not pending_building.is_empty():
 		_place_building(id)
+		return
+	if bool(_country(id).get("ruins", false)):
+		_begin_reclaim(id)
 		return
 	_select_country(id)
 
@@ -860,6 +865,45 @@ func _attack() -> void:
 	])
 	_refresh()
 
+
+func _begin_reclaim(country_id: String) -> void:
+	var target := _country(country_id)
+	if target.is_empty() or not bool(target.get("ruins", false)):
+		return
+	for reclaim in active_reclaims:
+		if str(reclaim.get("target", "")) == country_id:
+			_set_status("بازپس‌گیری این منطقه در حال انجام است.")
+			return
+	var adjacent := false
+	for country in countries:
+		if int(country.get("owner", 1)) == 0 and country_id in country.get("neighbors", []):
+			adjacent = true
+			break
+	if not adjacent:
+		_set_status("برای بازپس‌گیری ویرانه باید قلمرو هم‌مرز خودت را داشته باشی.")
+		return
+	var duration := rng.randf_range(5.0, 15.0)
+	active_reclaims.append({"target": country_id, "elapsed": 0.0, "duration": duration})
+	_set_status("عملیات بازپس‌گیری %s آغاز شد؛ %.0f ثانیه زمان می‌برد." % [target.get("name", country_id), duration])
+
+func _update_reclaims() -> void:
+	for i in range(active_reclaims.size() - 1, -1, -1):
+		var reclaim: Dictionary = active_reclaims[i]
+		reclaim["elapsed"] = float(reclaim.get("elapsed", 0.0)) + 0.25
+		if float(reclaim.get("elapsed", 0.0)) < float(reclaim.get("duration", 5.0)):
+			continue
+		var target := _country(str(reclaim.get("target", "")))
+		if not target.is_empty() and bool(target.get("ruins", false)):
+			target["ruins"] = false
+			target["owner"] = 0
+			target["troops"] = 5
+			target["stability"] = 35
+			_award_progress(10)
+			_log_event("ویرانه %s بازپس‌گیری شد." % target.get("name", reclaim.get("target", "")))
+			_set_status("منطقه %s دوباره به قلمرو تو برگشت." % target.get("name", reclaim.get("target", "")))
+		active_reclaims.remove_at(i)
+		_refresh()
+
 func _unit_dict_total(units: Dictionary) -> int:
 	var total := 0
 	for value in units.values():
@@ -1050,7 +1094,7 @@ func _run_ai_realtime() -> void:
 	_refresh()
 
 func _save_game() -> void:
-	var state := {"gold": gold, "manpower": manpower, "turn": turn, "selected_id": selected_id, "countries": countries, "active_battles": active_battles, "ceasefire_remaining": ceasefire_remaining, "diplomacy": diplomacy, "diplomacy_turns": diplomacy_turns, "research_points": research_points, "technology_level": technology_level, "research_levels": research_levels, "event_log": event_log, "experience": experience, "player_rank": player_rank, "medals": medals}
+	var state := {"gold": gold, "manpower": manpower, "turn": turn, "selected_id": selected_id, "countries": countries, "active_battles": active_battles, "ceasefire_remaining": ceasefire_remaining, "diplomacy": diplomacy, "diplomacy_turns": diplomacy_turns, "research_points": research_points, "technology_level": technology_level, "research_levels": research_levels, "event_log": event_log, "experience": experience, "player_rank": player_rank, "medals": medals, "active_reclaims": active_reclaims}
 	var result: Error = SaveManager.save_campaign(state)
 	_set_status("بازی ذخیره شد." if result == OK else "ذخیره بازی ناموفق بود.")
 
@@ -1070,6 +1114,10 @@ func _load_game() -> void:
 			if item is Dictionary:
 				countries.append(item)
 	active_battles.clear()
+	active_reclaims.clear()
+	for item in state.get("active_reclaims", []):
+		if item is Dictionary:
+			active_reclaims.append(item)
 	var saved_battles: Variant = state.get("active_battles", [])
 	if saved_battles is Array:
 		for item in saved_battles:
