@@ -134,7 +134,7 @@ func _build_ui() -> void:
 	var map_box := VBoxContainer.new()
 	map_panel.add_child(map_box)
 	var map_hint := Label.new()
-	map_hint.text = "برای انتخاب قلمرو روی نقشه ضربه بزن"
+	map_hint.text = "انتخاب کشور: ضربه بزن • جابه‌جایی: بکش"
 	map_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	map_hint.add_theme_color_override("font_color", TEXT)
 	map_box.add_child(map_hint)
@@ -143,6 +143,12 @@ func _build_ui() -> void:
 	world_map.custom_minimum_size = Vector2(0, 310)
 	world_map.country_selected.connect(_on_map_country_selected)
 	map_box.add_child(world_map)
+	var map_controls := HBoxContainer.new()
+	map_controls.alignment = BoxContainer.ALIGNMENT_CENTER
+	map_box.add_child(map_controls)
+	_add_map_control(map_controls, "−", Callable(world_map, "zoom_out"))
+	_add_map_control(map_controls, "بازنشانی", Callable(world_map, "reset_view"))
+	_add_map_control(map_controls, "+", Callable(world_map, "zoom_in"))
 	world_map.set_campaign_state(countries, selected_id)
 
 	var info_panel := PanelContainer.new()
@@ -194,6 +200,16 @@ func _build_ui() -> void:
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status_label.add_theme_color_override("font_color", ACCENT)
 	root.add_child(status_label)
+
+func _add_map_control(parent: Control, caption: String, callback: Callable) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(76, 38)
+	button.add_theme_color_override("font_color", TEXT)
+	button.add_theme_stylebox_override("normal", _pixel_style(Color("#344b45")))
+	button.add_theme_stylebox_override("hover", _pixel_style(Color("#496b5b")))
+	button.pressed.connect(callback)
+	parent.add_child(button)
 
 func _make_label(parent: Control, value: String) -> Label:
 	var label := Label.new()
