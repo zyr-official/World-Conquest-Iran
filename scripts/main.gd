@@ -886,7 +886,7 @@ func _refresh() -> void:
 			str(current.get("name", selected_id)), str(current.get("capital", "نامشخص")), owner_name,
 			int(current.get("troops", 0)), int(current.get("income", 0)),
 			_format_population(int(current.get("population", 0))), int(current.get("stability", 70)),
-			int(current.get("level", 1)), int(current.get("factory_level", 0)), int(current.get("lab_level", 0)),
+			int(current.get("level", 1)), int(current.get("factory_level", current.get("industry_level", 0))), int(current.get("lab_level", 0)),
 			int(current.get("barracks_level", 0)), int(current.get("port_level", 0)),
 			int(current.get("ships", 0)), technology_level, relation
 		]
