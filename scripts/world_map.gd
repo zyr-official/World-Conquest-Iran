@@ -60,9 +60,11 @@ func set_campaign_state(country_list: Array, current_selection: String) -> void:
 			owners[country_id] = int(country.get("owner", 1))
 			country_details[country_id] = {
 				"name": str(country.get("name", country_id)),
+				"capital": str(country.get("capital", "")),
 				"troops": int(country.get("troops", 0)),
 				"ruins": bool(country.get("ruins", false)),
 				"factory": int(country.get("factory_level", country.get("industry_level", 0))),
+				"city": int(country.get("city_level", 0)),
 				"lab": int(country.get("lab_level", 0)),
 				"base": int(country.get("air_base_level", 0)),
 				"port": int(country.get("port_level", 0)),
@@ -154,6 +156,7 @@ func _draw() -> void:
 			draw_colored_polygon(points, fill, PackedVector2Array(), null, true, false)
 			draw_polyline(points, BORDER, 2.0, false)
 	_draw_country_labels()
+	_draw_capital_markers()
 	_draw_building_markers()
 	_draw_battles()
 	_draw_legend()
@@ -191,18 +194,35 @@ func _draw_building_markers() -> void:
 			var level := int(details.get(key, 0))
 			draw_rect(Rect2(pos + Vector2(icon_size - 5, icon_size - 6), Vector2(7, 7)), Color("#2a2119"))
 			draw_string(font, pos + Vector2(icon_size - 4, icon_size), str(level), HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("#ffe28a"))
-		if country_id == selected_id:
+		if country_id == selected_id or zoom >= 1.35:
 			var units: Dictionary = details.get("units", {})
-			var unit_y := center.y - 35.0
-			draw_texture_rect(PIXEL_ART.unit_icon("soldier"), Rect2(center.x - 23, unit_y, 18, 18), false)
-			draw_string(font, Vector2(center.x - 3, unit_y + 13), str(int(details.get("troops", 0))), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("#fff2c7"))
+			var unit_y := center.y - (31.0 if country_id == selected_id else 22.0)
+			var unit_size := 17.0 if country_id == selected_id else 12.0
+			draw_texture_rect(PIXEL_ART.unit_icon("soldier"), Rect2(center.x - unit_size - 2.0, unit_y, unit_size, unit_size), false)
+			draw_string(font, Vector2(center.x + 1.0, unit_y + unit_size - 2.0), str(int(details.get("troops", 0))), HORIZONTAL_ALIGNMENT_LEFT, -1, 8 if country_id == selected_id else 7, Color("#fff2c7"))
 			if int(units.get("tank", 0)) > 0:
-				draw_texture_rect(PIXEL_ART.unit_icon("tank"), Rect2(center.x + 14, unit_y, 18, 18), false)
-				draw_string(font, Vector2(center.x + 32, unit_y + 13), str(int(units.get("tank", 0))), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#fff2c7"))
+				draw_texture_rect(PIXEL_ART.unit_icon("tank"), Rect2(center.x + 17.0, unit_y, unit_size, unit_size), false)
 			if int(units.get("artillery", 0)) > 0:
-				draw_texture_rect(PIXEL_ART.unit_icon("artillery"), Rect2(center.x + 14, unit_y + 19, 16, 16), false)
+				draw_texture_rect(PIXEL_ART.unit_icon("artillery"), Rect2(center.x + 17.0, unit_y + unit_size, unit_size, unit_size), false)
 			if int(details.get("ships", 0)) > 0:
-				draw_texture_rect(PIXEL_ART.naval_icon("warship"), Rect2(center.x + 32, unit_y + 19, 16, 16), false)
+				draw_texture_rect(PIXEL_ART.naval_icon("warship"), Rect2(center.x + 34.0, unit_y + unit_size, unit_size, unit_size), false)
+
+func _draw_capital_markers() -> void:
+	if zoom < 1.65:
+		return
+	for feature in features:
+		var country_id := str(feature.get("id", ""))
+		if not country_details.has(country_id):
+			continue
+		var center := _country_center(country_id)
+		if center == Vector2.ZERO or not Rect2(Vector2.ZERO, size).has_point(center):
+			continue
+		var capital_name := str(country_details[country_id].get("capital", ""))
+		if capital_name.is_empty():
+			continue
+		var marker := Vector2(round(center.x / 4.0) * 4.0, round(center.y / 4.0) * 4.0)
+		draw_rect(Rect2(marker - Vector2(3, 3), Vector2(7, 7)), Color("#251d20"))
+		draw_rect(Rect2(marker - Vector2(1, 1), Vector2(3, 3)), Color("#f6d16d"))
 
 func _draw_country_labels() -> void:
 	var font := ThemeDB.fallback_font
