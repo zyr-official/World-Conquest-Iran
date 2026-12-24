@@ -14,6 +14,9 @@ const SELECTED := Color("#f5d36a")
 const OCEAN := Color("#315d73")
 const GRID := Color("#3d6a79")
 const PIXEL_STEP := 4.0
+const TERRAIN_TILE := 8.0
+const WATER_DARK := Color("#244866")
+const WATER_LIGHT := Color("#315d73")
 
 var features: Array = []
 var owners: Dictionary = {}
@@ -120,7 +123,7 @@ func _project(lon: float, lat: float) -> Vector2:
 	return Vector2(round(point.x / PIXEL_STEP) * PIXEL_STEP, round(point.y / PIXEL_STEP) * PIXEL_STEP)
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), OCEAN)
+	_draw_pixel_ocean()
 	if not map_ready:
 		draw_string(ThemeDB.fallback_font, Vector2(16, 28), "WORLD MAP DATA MISSING", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
 		return
@@ -154,12 +157,47 @@ func _draw() -> void:
 			if xs.size() > 1 and xs[xs.size() - 1] - xs[0] > size.x * 0.75:
 				continue
 			draw_colored_polygon(points, fill, PackedVector2Array(), null, true, false)
-			draw_polyline(points, BORDER, 2.0, false)
+			_draw_pixel_terrain(points, fill, id)
+			draw_polyline(points, BORDER, 3.0, false)
 	_draw_country_labels()
 	_draw_capital_markers()
 	_draw_building_markers()
 	_draw_battles()
 	_draw_legend()
+
+func _draw_pixel_ocean() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), OCEAN)
+	var tile := 16.0
+	for y in range(0, int(size.y / tile) + 1):
+		for x in range(0, int(size.x / tile) + 1):
+			var seed_value := (x * 17 + y * 31) % 9
+			if seed_value == 0 or seed_value == 4:
+				var shade := WATER_LIGHT if seed_value == 0 else WATER_DARK
+				draw_rect(Rect2(Vector2(x * tile, y * tile), Vector2(tile, tile)), shade)
+
+func _draw_pixel_terrain(polygon: PackedVector2Array, base: Color, country_id: String) -> void:
+	if polygon.size() < 3:
+		return
+	var bounds := Geometry2D.get_rect(polygon)
+	var start_x := maxi(0, int(floor(bounds.position.x / TERRAIN_TILE)))
+	var end_x := mini(int(ceil(size.x / TERRAIN_TILE)), int(ceil(bounds.end.x / TERRAIN_TILE)))
+	var start_y := maxi(0, int(floor(bounds.position.y / TERRAIN_TILE)))
+	var end_y := mini(int(ceil(size.y / TERRAIN_TILE)), int(ceil(bounds.end.y / TERRAIN_TILE)))
+	var country_seed := absi(country_id.hash())
+	for gy in range(start_y, end_y):
+		for gx in range(start_x, end_x):
+			var center := Vector2((float(gx) + 0.5) * TERRAIN_TILE, (float(gy) + 0.5) * TERRAIN_TILE)
+			if not Geometry2D.is_point_in_polygon(center, polygon):
+				continue
+			var variation := absi(country_seed + gx * 92821 + gy * 68917) % 13
+			var tile_color := base
+			if variation <= 3:
+				tile_color = base.lightened(0.10)
+			elif variation >= 10:
+				tile_color = base.darkened(0.12)
+			draw_rect(Rect2(Vector2(gx, gy) * TERRAIN_TILE, Vector2(TERRAIN_TILE, TERRAIN_TILE)), tile_color)
+			if variation == 5:
+				draw_rect(Rect2(Vector2(gx, gy) * TERRAIN_TILE + Vector2(2, 2), Vector2(3, 3)), base.lightened(0.18))
 
 func _draw_building_markers() -> void:
 	var font := ThemeDB.fallback_font
