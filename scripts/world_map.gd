@@ -1,6 +1,8 @@
 extends Control
 class_name WorldMap
 
+const PIXEL_ART = preload("res://scripts/pixel_art.gd")
+
 signal country_selected(country_id: String)
 
 const MAP_FILE := "res://data/world_map.json"
@@ -72,7 +74,9 @@ func set_campaign_state(country_list: Array, current_selection: String) -> void:
 				"radar": int(country.get("radar_level", 0)),
 				"missile": int(country.get("missile_silo_level", 0)),
 				"air_defense": int(country.get("air_defense_level", 0)),
-				"artillery_depot": int(country.get("artillery_depot_level", 0))
+				"artillery_depot": int(country.get("artillery_depot_level", 0)),
+				"units": country.get("units", {}).duplicate(true),
+				"ships": int(country.get("ships", 0))
 			}
 	selected_id = current_selection
 	queue_redraw()
@@ -156,28 +160,49 @@ func _draw() -> void:
 
 func _draw_building_markers() -> void:
 	var font := ThemeDB.fallback_font
+	var building_keys := ["farm", "factory", "market", "lab", "city", "port", "shipyard", "barracks", "fortress", "missile", "air_defense", "radar", "artillery_depot"]
 	for country_id in country_details.keys():
-		var details: Dictionary = country_details[country_id]
 		if int(owners.get(country_id, 1)) != 0:
 			continue
-		if country_id != selected_id and zoom < 1.35:
+		if country_id != selected_id and zoom < 1.3:
 			continue
+		var details: Dictionary = country_details[country_id]
 		var center := _country_center(str(country_id))
 		if center == Vector2.ZERO or not Rect2(Vector2.ZERO, size).has_point(center):
 			continue
-		var markers: Array[String] = []
-		var marker_data := [["farm", "F"], ["factory", "I"], ["market", "$"], ["lab", "R"], ["city", "C"], ["port", "P"], ["shipyard", "S"], ["barracks", "B"], ["fortress", "D"], ["missile", "M"], ["air_defense", "A"], ["radar", "R"], ["artillery_depot", "T"]]
-		for pair in marker_data:
-			var level := int(details.get(str(pair[0]), 0))
+		var active: Array[String] = []
+		for key in building_keys:
+			var level_key := str(key)
+			var level := int(details.get(level_key, 0))
 			if level > 0:
-				markers.append(str(pair[1]) + str(level))
-		if markers.is_empty():
-			continue
-		var shown := " ".join(markers.slice(0, 5))
-		var text_size := font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 7)
-		var rect := Rect2(center.x - text_size.x * 0.5 - 3, center.y + 8, text_size.x + 6, 12)
-		draw_rect(rect, Color("#101827ee"))
-		draw_string(font, Vector2(rect.position.x + 3, rect.position.y + 9), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("#f4d27a"))
+				active.append(level_key)
+		var columns := 4
+		var icon_size := 17.0 if country_id == selected_id else 13.0
+		var gap := 2.0
+		var rows := ceili(float(active.size()) / float(columns))
+		for i in range(active.size()):
+			var key := active[i]
+			var icon := PIXEL_ART.building_icon(key)
+			var col := i % columns
+			var row := int(i / columns)
+			var pos := center + Vector2((col - minf(float(active.size() - 1), 3.0) * 0.5) * (icon_size + gap) - icon_size * 0.5, 10.0 + row * (icon_size + gap))
+			draw_rect(Rect2(pos - Vector2(1, 1), Vector2(icon_size + 2, icon_size + 2)), Color("#211b18"))
+			draw_texture_rect(icon, Rect2(pos, Vector2(icon_size, icon_size)), false)
+			var level := int(details.get(key, 0))
+			draw_rect(Rect2(pos + Vector2(icon_size - 5, icon_size - 6), Vector2(7, 7)), Color("#2a2119"))
+			draw_string(font, pos + Vector2(icon_size - 4, icon_size), str(level), HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("#ffe28a"))
+		if country_id == selected_id:
+			var units: Dictionary = details.get("units", {})
+			var unit_y := center.y - 35.0
+			draw_texture_rect(PIXEL_ART.unit_icon("soldier"), Rect2(center.x - 23, unit_y, 18, 18), false)
+			draw_string(font, Vector2(center.x - 3, unit_y + 13), str(int(details.get("troops", 0))), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("#fff2c7"))
+			if int(units.get("tank", 0)) > 0:
+				draw_texture_rect(PIXEL_ART.unit_icon("tank"), Rect2(center.x + 14, unit_y, 18, 18), false)
+				draw_string(font, Vector2(center.x + 32, unit_y + 13), str(int(units.get("tank", 0))), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#fff2c7"))
+			if int(units.get("artillery", 0)) > 0:
+				draw_texture_rect(PIXEL_ART.unit_icon("artillery"), Rect2(center.x + 14, unit_y + 19, 16, 16), false)
+			if int(details.get("ships", 0)) > 0:
+				draw_texture_rect(PIXEL_ART.naval_icon("warship"), Rect2(center.x + 32, unit_y + 19, 16, 16), false)
 
 func _draw_country_labels() -> void:
 	var font := ThemeDB.fallback_font
