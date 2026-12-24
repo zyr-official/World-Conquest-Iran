@@ -508,8 +508,6 @@ func _start_with_selected_country() -> void:
 	active_reclaims.clear()
 	campaign_won = false
 	daily_challenge_active = false
-	daily_challenge_completed = false
-	daily_challenge_date = ""
 	daily_challenge_rule = ""
 	diplomacy.clear()
 	diplomacy_turns.clear()
@@ -909,8 +907,10 @@ func _complete_daily_challenge() -> void:
 	_refresh()
 
 func _set_victory_threshold(value: float) -> void:
+	if campaign_won:
+		_set_status("پس از پیروزی، شرط پایان این کارزار دیگر تغییر نمی‌کند.")
+		return
 	victory_threshold = clampf(value, 0.5, 0.75)
-	campaign_won = false
 	_set_status("شرط پیروزی روی کنترل %d٪ قلمرو تنظیم شد." % int(victory_threshold * 100.0))
 	_check_victory()
 
