@@ -56,6 +56,12 @@ var player_rank := "Recruit"
 var medals: Array[String] = []
 var victory_threshold := 0.5
 var campaign_won := false
+var daily_challenge_active := false
+var daily_challenge_completed := false
+var daily_challenge_date := ""
+var daily_challenge_rule := ""
+var daily_challenge_streak := 0
+const DAILY_CHALLENGE_GOAL := 8
 const COASTAL_COUNTRIES := {"IRN": true, "USA": true, "CAN": true, "MEX": true, "BRA": true, "ARG": true, "CHL": true, "PER": true, "COL": true, "VEN": true, "GBR": true, "FRA": true, "ESP": true, "PRT": true, "ITA": true, "DEU": true, "NLD": true, "BEL": true, "NOR": true, "SWE": true, "FIN": true, "DNK": true, "POL": true, "UKR": true, "RUS": true, "TUR": true, "GRC": true, "EGY": true, "LBY": true, "TUN": true, "DZA": true, "MAR": true, "MRT": true, "SEN": true, "GHA": true, "CIV": true, "NGA": true, "CMR": true, "GAB": true, "AGO": true, "NAM": true, "ZAF": true, "MOZ": true, "TZA": true, "KEN": true, "SOM": true, "ERI": true, "DJI": true, "SDN": true, "SAU": true, "YEM": true, "OMN": true, "PAK": true, "IND": true, "BGD": true, "MMR": true, "THA": true, "KHM": true, "VNM": true, "MYS": true, "SGP": true, "IDN": true, "PHL": true, "CHN": true, "PRK": true, "KOR": true, "JPN": true, "AUS": true, "NZL": true, "PNG": true, "FJI": true, "CUB": true, "HTI": true, "DOM": true, "JAM": true, "ISL": true, "IRL": true, "HRV": true, "ALB": true, "MNE": true, "EST": true, "LVA": true, "LTU": true, "GEO": true, "AZE": true, "KWT": true, "QAT": true, "BHR": true, "IRQ": true, "ISR": true, "LBN": true, "SYR": true, "JOR": true}
 const UNIT_DATA := {
 	"tank": {"name": "تانک", "cost": 180, "power": 28, "manpower": 8},
@@ -273,6 +279,7 @@ func _build_ui() -> void:
 	_add_action(system_tab, "پیروزی ۵۰٪", func() -> void: _set_victory_threshold(0.5))
 	_add_action(system_tab, "پیروزی ۶۰٪", func() -> void: _set_victory_threshold(0.6))
 	_add_action(system_tab, "پیروزی ۷۵٪", func() -> void: _set_victory_threshold(0.75))
+	_add_action(system_tab, "چالش روزانه", _start_daily_challenge)
 
 	var construction_tab := GridContainer.new()
 	construction_tab.name = "ساخت‌وساز"
@@ -468,6 +475,10 @@ func _start_with_selected_country() -> void:
 	active_battles.clear()
 	active_reclaims.clear()
 	campaign_won = false
+	daily_challenge_active = false
+	daily_challenge_completed = false
+	daily_challenge_date = ""
+	daily_challenge_rule = ""
 	diplomacy.clear()
 	diplomacy_turns.clear()
 	ceasefire_remaining = START_CEASEFIRE
@@ -767,6 +778,8 @@ func _retreat_selected_battle() -> void:
 		var committed := int(battle.get("troops", 0))
 		var survivors := int(floor(float(committed) * 0.75))
 		source["troops"] = int(source.get("troops", 0)) + survivors
+		if bool(battle.get("naval", false)):
+			source["ships"] = int(source.get("ships", 0)) + int(floor(float(battle.get("ships", 0)) * 0.75))
 		var units: Dictionary = battle.get("units", {})
 		var source_units: Dictionary = source.get("units", {"tank": 0, "artillery": 0, "aircraft": 0})
 		for unit_type in UNIT_DATA.keys():
@@ -797,6 +810,52 @@ func _send_gift() -> void:
 	_set_status("هدیه به %s رسید؛ رابطه برای دو نوبت دوستانه‌تر شد." % target.get("name", selected_id))
 	_refresh()
 
+
+func _start_daily_challenge() -> void:
+	if countries.size() < DAILY_CHALLENGE_GOAL:
+		_set_status("داده کشورها برای شروع چالش روزانه کافی نیست.")
+		return
+	var date := Time.get_date_dict_from_system()
+	var date_key := "%04d-%02d-%02d" % [int(date.get("year", 2026)), int(date.get("month", 1)), int(date.get("day", 1))]
+	if daily_challenge_date == date_key and daily_challenge_completed:
+		_set_status("چالش امروز را قبلاً کامل کرده‌ای؛ فردا چالش تازه‌ای می‌آید.")
+		return
+	var day_seed := int(date.get("year", 2026)) * 10000 + int(date.get("month", 1)) * 100 + int(date.get("day", 1))
+	var chosen_index := day_seed % countries.size()
+	var chosen_id := str(countries[chosen_index].get("id", "IRN"))
+	selected_id = chosen_id
+	_start_with_selected_country()
+	daily_challenge_active = true
+	daily_challenge_completed = false
+	daily_challenge_date = date_key
+	var rule_index := day_seed % 3
+	if rule_index == 0:
+		daily_challenge_rule = "خزانه محدود: شروع با ۱۰۰ طلا"
+		gold = 100
+	elif rule_index == 1:
+		daily_challenge_rule = "آتش‌بس کوتاه: فقط ۱۰ ثانیه"
+		ceasefire_remaining = 10.0
+	else:
+		daily_challenge_rule = "ارتش کوچک: ۲۰ سرباز کمتر"
+		var start_country := _country(selected_id)
+		start_country["troops"] = maxi(20, int(start_country.get("troops", 60)) - 20)
+	_set_status("چالش روزانه آغاز شد! %s | هدف: تصرف %d کشور | قانون امروز: %s" % [countries[chosen_index].get("name", chosen_id), DAILY_CHALLENGE_GOAL, daily_challenge_rule])
+	_log_event("چالش روزانه %s شروع شد." % date_key)
+	_refresh()
+
+func _complete_daily_challenge() -> void:
+	if not daily_challenge_active or daily_challenge_completed:
+		return
+	daily_challenge_active = false
+	daily_challenge_completed = true
+	gold += 200
+	_award_progress(100)
+	if not medals.has("قهرمان چالش روزانه"):
+		medals.append("قهرمان چالش روزانه")
+	_log_event("چالش روزانه کامل شد؛ ۲۰۰ طلا و ۱۰۰ XP جایزه گرفتی.")
+	_set_status("چالش روزانه کامل شد! ۲۰۰ طلا، ۱۰۰ XP و مدال ویژه دریافت کردی.")
+	_refresh()
+
 func _set_victory_threshold(value: float) -> void:
 	victory_threshold = clampf(value, 0.5, 0.75)
 	campaign_won = false
@@ -804,7 +863,16 @@ func _set_victory_threshold(value: float) -> void:
 	_check_victory()
 
 func _check_victory() -> void:
-	if campaign_won or countries.is_empty():
+	if countries.is_empty():
+		return
+	if daily_challenge_active and not daily_challenge_completed:
+		var daily_owned := 0
+		for daily_country in countries:
+			if int(daily_country.get("owner", 1)) == 0:
+				daily_owned += 1
+			if daily_owned >= DAILY_CHALLENGE_GOAL:
+			_complete_daily_challenge()
+	if campaign_won:
 		return
 	var owned := 0
 	for country in countries:
@@ -1238,7 +1306,7 @@ func _run_ai_realtime() -> void:
 	_refresh()
 
 func _save_game() -> void:
-	var state := {"gold": gold, "manpower": manpower, "turn": turn, "selected_id": selected_id, "countries": countries, "active_battles": active_battles, "ceasefire_remaining": ceasefire_remaining, "diplomacy": diplomacy, "diplomacy_turns": diplomacy_turns, "research_points": research_points, "technology_level": technology_level, "research_levels": research_levels, "event_log": event_log, "experience": experience, "player_rank": player_rank, "medals": medals, "active_reclaims": active_reclaims, "victory_threshold": victory_threshold, "campaign_won": campaign_won}
+	var state := {"gold": gold, "manpower": manpower, "turn": turn, "selected_id": selected_id, "countries": countries, "active_battles": active_battles, "ceasefire_remaining": ceasefire_remaining, "diplomacy": diplomacy, "diplomacy_turns": diplomacy_turns, "research_points": research_points, "technology_level": technology_level, "research_levels": research_levels, "event_log": event_log, "experience": experience, "player_rank": player_rank, "medals": medals, "active_reclaims": active_reclaims, "victory_threshold": victory_threshold, "campaign_won": campaign_won, "daily_challenge_active": daily_challenge_active, "daily_challenge_completed": daily_challenge_completed, "daily_challenge_date": daily_challenge_date, "daily_challenge_rule": daily_challenge_rule, "daily_challenge_streak": daily_challenge_streak}
 	var result: Error = SaveManager.save_campaign(state)
 	_set_status("بازی ذخیره شد." if result == OK else "ذخیره بازی ناموفق بود.")
 
@@ -1282,6 +1350,11 @@ func _load_game() -> void:
 	medals = state.get("medals", [])
 	victory_threshold = float(state.get("victory_threshold", 0.5))
 	campaign_won = bool(state.get("campaign_won", false))
+	daily_challenge_active = bool(state.get("daily_challenge_active", false))
+	daily_challenge_completed = bool(state.get("daily_challenge_completed", false))
+	daily_challenge_date = str(state.get("daily_challenge_date", ""))
+	daily_challenge_rule = str(state.get("daily_challenge_rule", ""))
+	daily_challenge_streak = int(state.get("daily_challenge_streak", 0))
 	_set_status("ذخیره بازی بارگذاری شد.")
 	_select_country(selected_id)
 	_refresh()
