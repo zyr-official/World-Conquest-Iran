@@ -32,6 +32,7 @@ var world_map: Control
 var gold_label: Label
 var manpower_label: Label
 var turn_label: Label
+var research_label: Label
 var info_label: Label
 var status_label: Label
 var rng := RandomNumberGenerator.new()
@@ -157,6 +158,7 @@ func _build_ui() -> void:
 	manpower_label = _make_label(resources, "👥 %d" % manpower)
 	turn_label = _make_label(resources, "نوبت %d" % turn)
 	turn_label.add_theme_color_override("font_color", ACCENT)
+	research_label = _make_label(resources, "🔬 %d" % research_points)
 
 	var map_controls := HBoxContainer.new()
 	map_controls.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -407,6 +409,8 @@ func _start_with_selected_country() -> void:
 	gold = max(150, int(chosen.get("income", 10)) * 8)
 	manpower = 120
 	turn = 1
+	research_points = 0
+	technology_level = 0
 	active_battles.clear()
 	diplomacy.clear()
 	diplomacy_turns.clear()
@@ -869,6 +873,7 @@ func _refresh() -> void:
 	gold_label.text = "طلا: %d" % gold
 	manpower_label.text = "نیروی انسانی: %d" % manpower
 	turn_label.text = "نوبت %d" % turn
+	research_label.text = "تحقیق: %d" % research_points
 	if world_map != null:
 		world_map.set_campaign_state(countries, selected_id)
 		world_map.set_battles(active_battles)
@@ -877,9 +882,11 @@ func _refresh() -> void:
 		var current := _country(selected_id)
 		var owner_name := "بازیکن" if int(current.get("owner", 1)) == 0 else "رقیب"
 		var relation := _relation_text(selected_id)
-		info_label.text = "%s | پایتخت: %s\nکنترل: %s | نیرو: %d | درآمد: %d\nجمعیت: %s | ثبات: %d%% | سطح اقتصاد: %d\nدیپلماسی: %s" % [
+		info_label.text = "%s | پایتخت: %s\nکنترل: %s | نیرو: %d | درآمد: %d\nجمعیت: %s | ثبات: %d%% | اقتصاد: %d\nکارخانه: %d | آزمایشگاه: %d | پادگان: %d | بندر: %d\nناوگان: %d | فناوری: %d | دیپلماسی: %s" % [
 			str(current.get("name", selected_id)), str(current.get("capital", "نامشخص")), owner_name,
 			int(current.get("troops", 0)), int(current.get("income", 0)),
 			_format_population(int(current.get("population", 0))), int(current.get("stability", 70)),
-			int(current.get("level", 1)), relation
+			int(current.get("level", 1)), int(current.get("factory_level", 0)), int(current.get("lab_level", 0)),
+			int(current.get("barracks_level", 0)), int(current.get("port_level", 0)),
+			int(current.get("ships", 0)), technology_level, relation
 		]
