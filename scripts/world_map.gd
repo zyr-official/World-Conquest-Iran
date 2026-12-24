@@ -58,7 +58,12 @@ func set_campaign_state(country_list: Array, current_selection: String) -> void:
 			owners[country_id] = int(country.get("owner", 1))
 			country_details[country_id] = {
 				"name": str(country.get("name", country_id)),
-				"troops": int(country.get("troops", 0))
+				"troops": int(country.get("troops", 0)),
+				"ruins": bool(country.get("ruins", false)),
+				"factory": int(country.get("factory_level", country.get("industry_level", 0))),
+				"lab": int(country.get("lab_level", 0)),
+				"base": int(country.get("air_base_level", 0)),
+				"port": int(country.get("port_level", 0))
 			}
 	selected_id = current_selection
 	queue_redraw()
@@ -116,6 +121,8 @@ func _draw() -> void:
 			fill = OWN
 		elif owner == 1:
 			fill = ENEMY
+		if bool(country_details.get(id, {}).get("ruins", false)):
+			fill = Color("#777b83")
 		if id == selected_id:
 			fill = SELECTED
 		for ring in feature.get("rings", []):
@@ -158,6 +165,19 @@ func _draw_country_labels() -> void:
 		draw_rect(label_rect, Color("#101827dd"))
 		draw_rect(label_rect, SELECTED if id == selected_id else BORDER, false, 1.0)
 		draw_string(font, Vector2(center.x - text_size.x * 0.5, center.y - 2), label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("#fff4d5"))
+		var symbols := ""
+		if int(details.get("factory", 0)) > 0:
+			symbols += "F"
+		if int(details.get("lab", 0)) > 0:
+			symbols += "R"
+		if int(details.get("base", 0)) > 0:
+			symbols += "A"
+		if int(details.get("port", 0)) > 0:
+			symbols += "P"
+		if bool(details.get("ruins", false)):
+			symbols = "X"
+		if not symbols.is_empty():
+			draw_string(font, Vector2(center.x - 4, center.y + 12), symbols, HORIZONTAL_ALIGNMENT_CENTER, -1, 8, Color("#ffd36e"))
 
 func _draw_battles() -> void:
 	for battle in active_battles:
