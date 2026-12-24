@@ -85,11 +85,21 @@ func set_campaign_state(country_list: Array, current_selection: String) -> void:
 				"ships": int(country.get("ships", 0))
 			}
 	selected_id = current_selection
+	set_process(_has_animated_details())
 	queue_redraw()
 
 func set_battles(battles: Array) -> void:
 	active_battles = battles.duplicate(true)
+	set_process(_has_animated_details() or not capture_effects.is_empty())
 	queue_redraw()
+
+func _has_animated_details() -> bool:
+	if not active_battles.is_empty():
+		return true
+	for details in country_details.values():
+		if int(details.get("factory", 0)) > 0 or int(details.get("ships", 0)) > 0:
+			return true
+	return false
 
 func show_capture_effect(country_id: String, successful: bool) -> void:
 	capture_effects.append({"country": country_id, "time": 0.0, "success": successful})
@@ -97,13 +107,13 @@ func show_capture_effect(country_id: String, successful: bool) -> void:
 	queue_redraw()
 
 func _process(delta: float) -> void:
-	if capture_effects.is_empty():
-		set_process(false)
-		return
 	for effect in capture_effects:
 		effect["time"] = float(effect.get("time", 0.0)) + delta
 	while not capture_effects.is_empty() and float(capture_effects[0].get("time", 0.0)) >= 1.25:
 		capture_effects.pop_front()
+	if capture_effects.is_empty() and not _has_animated_details():
+		set_process(false)
+		return
 	queue_redraw()
 
 func _country_center(country_id: String) -> Vector2:
