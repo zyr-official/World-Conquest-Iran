@@ -670,8 +670,7 @@ func _begin_building(building_type: String) -> void:
 		_set_status("ابتدا یکی از قلمروهای خودت را انتخاب کن.")
 		return
 	pending_building = building_type
-	var names := {"factory": "کارخانه", "lab": "آزمایشگاه تحقیقاتی", "barracks": "پادگان", "port": "بندر", "city": "شهر", "army_base": "پایگاه ارتش", "missile_silo": "سیلوی موشک", "air_defense": "پدافند هوایی"}
-	_set_status("حالت ساخت %s فعال شد؛ حالا روی یکی از قلمروهای خودت روی نقشه بزن." % names.get(building_type, building_type))
+	_set_status("حالت ساخت %s فعال شد؛ حالا روی یکی از قلمروهای خودت روی نقشه بزن." % BUILDING_NAMES.get(building_type, building_type))
 
 func _add_building_card(parent: Control, building_key: String) -> void:
 	var selected := _country(selected_id)
@@ -837,7 +836,7 @@ func _launch_airstrike() -> void:
 		return
 	units["aircraft"] = int(units.get("aircraft", 0)) - 1
 	base["units"] = units
-	var damage := maxi(5, 18 + int(research_levels.get("weapons", 0)) * 4 - int(target.get("air_defense_level", 0)) * 8)
+	var damage := maxi(5, 18 + int(research_levels.get("weapons", 0)) * 4 - int(target.get("air_defense_level", 0)) * 8 - int(target.get("radar_level", 0)) * 3)
 	target["troops"] = maxi(0, int(target.get("troops", 0)) - damage)
 	_log_event("حمله هوایی به %s؛ %d تلفات." % [target.get("name", selected_id), damage])
 	_set_status("حمله هوایی انجام شد؛ %d نیروی دشمن از بین رفت." % damage)
@@ -1445,8 +1444,9 @@ func _end_turn() -> void:
 			var tax_modifier := 0.5 + float(stability) / 200.0
 			tax_modifier *= 1.0 + float(research_levels.get("economy", 0)) * 0.05
 			income += int(round(float(country.get("income", 0)) * tax_modifier))
-			population_growth += max(1, int(int(country.get("population", 0)) / 1000000)) + int(country.get("farm_level", 0)) * 2
-			country["population"] = mini(int(country.get("population_cap", 5000000)), int(country.get("population", 0)) + population_growth * 100)
+			var country_growth := max(1, int(int(country.get("population", 0)) / 1000000)) + int(country.get("farm_level", 0)) * 2
+			population_growth += country_growth
+			country["population"] = mini(int(country.get("population_cap", 5000000)), int(country.get("population", 0)) + country_growth * 100)
 			income += int(country.get("market_level", 0)) * 2
 			country["stability"] = min(100, stability + 1)
 		else:
