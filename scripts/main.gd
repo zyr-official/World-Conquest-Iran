@@ -16,6 +16,11 @@ const FORTIFY_AMOUNT := 20
 const BATTLE_DURATION := 9.0
 const START_CEASEFIRE := 25.0
 
+const INDUSTRY_COST := 150
+const INDUSTRY_INCOME_GAIN := 5
+const ALLIANCE_TURNS := 4
+const PEACE_TURNS := 3
+
 var gold := 180
 var manpower := 120
 var turn := 1
@@ -35,6 +40,8 @@ var attack_force_ratio := 0.65
 var battle_label: Label
 var attack_force_slider: HSlider
 var ai_decision_timer := 3.5
+var diplomacy: Dictionary = {}
+var diplomacy_turns: Dictionary = {}
 
 func _ready() -> void:
 	rng.randomize()
@@ -168,7 +175,10 @@ func _build_ui() -> void:
 	_add_action(actions, "استخدام ۱۰ سرباز • ۵۰ طلا", _recruit)
 	_add_action(actions, "توسعه اقتصاد • ۱۰۰ طلا", _upgrade_economy)
 	_add_action(actions, "تقویت دفاع • ۸۰ طلا", _fortify)
+	_add_action(actions, "ساخت کارخانه • ۱۵۰ طلا", _build_industry)
 	_add_action(actions, "اعزام ارتش به قلمرو انتخابی", _attack)
+	_add_action(actions, "اتحاد / لغو اتحاد", _toggle_alliance)
+	_add_action(actions, "پیمان صلح • ۳ نوبت", _offer_peace)
 	var force_caption := Label.new()
 	force_caption.text = "درصد نیروی اعزامی: ۶۵٪"
 	force_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -311,6 +321,8 @@ func _start_with_selected_country() -> void:
 	manpower = 120
 	turn = 1
 	active_battles.clear()
+	diplomacy.clear()
+	diplomacy_turns.clear()
 	ceasefire_remaining = START_CEASEFIRE
 	_set_status("کارزار جدید با کشور %s آغاز شد؛ آتش‌بس ۲۵ ثانیه‌ای برقرار است." % str(chosen.get("name", selected_id)))
 	_select_country(selected_id)
@@ -358,10 +370,78 @@ func _fortify() -> void:
 	_set_status("دفاع %s تقویت شد؛ ۲۰ نیروی دفاعی اضافه شد." % country.get("name", selected_id))
 	_select_country(selected_id)
 
+
+func _build_industry() -> void:
+	var country := _country(selected_id)
+	if country.is_empty() or int(country.get("owner", 1)) != 0:
+		_set_status("برای ساخت کارخانه باید قلمرو خودت را انتخاب کنی.")
+		return
+	if gold < INDUSTRY_COST:
+		_set_status("برای ساخت کارخانه ۱۵۰ طلا لازم داری.")
+		return
+	gold -= INDUSTRY_COST
+	country["income"] = int(country.get("income", 0)) + INDUSTRY_INCOME_GAIN
+	country["industry_level"] = int(country.get("industry_level", 0)) + 1
+	country["stability"] = min(100, int(country.get("stability", 70)) + 2)
+	_set_status("کارخانه ساخته شد؛ درآمد این قلمرو در هر نوبت ۵ واحد افزایش یافت.")
+	_select_country(selected_id)
+
+func _toggle_alliance() -> void:
+	var country := _country(selected_id)
+	if country.is_empty() or int(country.get("owner", 1)) == 0:
+		_set_status("برای دیپلماسی، یک کشور رقیب را انتخاب کن.")
+		return
+	if str(diplomacy.get(selected_id, "")) == "alliance":
+		diplomacy.erase(selected_id)
+		diplomacy_turns.erase(selected_id)
+		_set_status("اتحاد با %s لغو شد." % str(country.get("name", selected_id)))
+	else:
+		diplomacy[selected_id] = "alliance"
+		diplomacy_turns[selected_id] = ALLIANCE_TURNS
+		_set_status("اتحاد چهار نوبته با %s برقرار شد." % str(country.get("name", selected_id)))
+	_refresh()
+
+func _offer_peace() -> void:
+	var country := _country(selected_id)
+	if country.is_empty() or int(country.get("owner", 1)) == 0:
+		_set_status("برای پیمان صلح، یک کشور رقیب را انتخاب کن.")
+		return
+	if str(diplomacy.get(selected_id, "")) == "alliance":
+		_set_status("با این کشور متحد هستی.")
+		return
+	diplomacy[selected_id] = "peace"
+	diplomacy_turns[selected_id] = PEACE_TURNS
+	_set_status("پیمان صلح سه نوبته با %s برقرار شد." % str(country.get("name", selected_id)))
+	_refresh()
+
+func _is_protected(country_id: String) -> bool:
+	var relation := str(diplomacy.get(country_id, ""))
+	return relation == "alliance" or relation == "peace"
+
+func _relation_text(country_id: String) -> String:
+	var relation := str(diplomacy.get(country_id, ""))
+	var remaining := int(diplomacy_turns.get(country_id, 0))
+	if relation == "alliance":
+		return "متحد • %d نوبت" % remaining
+	if relation == "peace":
+		return "پیمان صلح • %d نوبت" % remaining
+	return "بدون پیمان"
+
+func _tick_diplomacy() -> void:
+	for country_id in diplomacy_turns.keys():
+		diplomacy_turns[country_id] = int(diplomacy_turns[country_id]) - 1
+		if int(diplomacy_turns[country_id]) <= 0:
+			diplomacy_turns.erase(country_id)
+			diplomacy.erase(country_id)
+
+
 func _attack() -> void:
 	var target := _country(selected_id)
 	if target.is_empty() or int(target.get("owner", 1)) == 0:
 		_set_status("یک قلمرو دشمن را انتخاب کن.")
+		return
+	if _is_protected(selected_id):
+		_set_status("با این کشور اتحاد یا پیمان صلح داری؛ ابتدا رابطه را لغو کن.")
 		return
 	if ceasefire_remaining > 0.0:
 		_set_status("آتش‌بس آغاز بازی فعال است؛ %.0f ثانیه دیگر." % ceil(ceasefire_remaining))
@@ -458,6 +538,7 @@ func _update_battle_display() -> void:
 
 func _end_turn() -> void:
 	turn += 1
+	_tick_diplomacy()
 	var income := 0
 	var population_growth := 0
 	for country in countries:
@@ -497,7 +578,7 @@ func _run_ai_realtime() -> void:
 			continue
 		var target: Dictionary = {}
 		for other in countries:
-			if int(other.get("owner", 1)) != 0:
+			if int(other.get("owner", 1)) != 0 or _is_protected(str(other.get("id", ""))):
 				continue
 			if str(other.get("id", "")) not in country.get("neighbors", []):
 				continue
@@ -541,7 +622,7 @@ func _run_ai_realtime() -> void:
 	_refresh()
 
 func _save_game() -> void:
-	var state := {"gold": gold, "manpower": manpower, "turn": turn, "selected_id": selected_id, "countries": countries, "active_battles": active_battles, "ceasefire_remaining": ceasefire_remaining}
+	var state := {"gold": gold, "manpower": manpower, "turn": turn, "selected_id": selected_id, "countries": countries, "active_battles": active_battles, "ceasefire_remaining": ceasefire_remaining, "diplomacy": diplomacy, "diplomacy_turns": diplomacy_turns}
 	var result: Error = SaveManager.save_campaign(state)
 	_set_status("بازی ذخیره شد." if result == OK else "ذخیره بازی ناموفق بود.")
 
@@ -568,6 +649,8 @@ func _load_game() -> void:
 				active_battles.append(item)
 	ceasefire_remaining = float(state.get("ceasefire_remaining", 0.0))
 	ai_decision_timer = 3.5
+	diplomacy = state.get("diplomacy", {})
+	diplomacy_turns = state.get("diplomacy_turns", {})
 	_set_status("ذخیره بازی بارگذاری شد.")
 	_select_country(selected_id)
 	_refresh()
@@ -592,9 +675,10 @@ func _refresh() -> void:
 	if not _country(selected_id).is_empty() and info_label != null:
 		var current := _country(selected_id)
 		var owner_name := "بازیکن" if int(current.get("owner", 1)) == 0 else "رقیب"
-		info_label.text = "%s | پایتخت: %s\nکنترل: %s | نیرو: %d | درآمد: %d\nجمعیت: %s | ثبات: %d%% | سطح اقتصاد: %d" % [
+		var relation := _relation_text(selected_id)
+		info_label.text = "%s | پایتخت: %s\nکنترل: %s | نیرو: %d | درآمد: %d\nجمعیت: %s | ثبات: %d%% | سطح اقتصاد: %d\nدیپلماسی: %s" % [
 			str(current.get("name", selected_id)), str(current.get("capital", "نامشخص")), owner_name,
 			int(current.get("troops", 0)), int(current.get("income", 0)),
 			_format_population(int(current.get("population", 0))), int(current.get("stability", 70)),
-			int(current.get("level", 1))
+			int(current.get("level", 1)), relation
 		]
