@@ -1,5 +1,5 @@
 name: Android APK
-# Rebuild after removing invalid SDK overrides from the Android preset
+# Build with an ephemeral debug keystore so Godot can sign the debug APK in CI.
 
 on:
   push:
@@ -65,6 +65,21 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
 
+      - name: Create CI debug keystore
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+
       - name: Import and validate project
         run: |
           set -euo pipefail
@@ -76,6 +91,10 @@ jobs:
           mkdir -p build
           godot --headless --verbose --path . --export-debug "Android" build/World-Conquest-Iran.apk 2>&1 | tee build/android-export.log
           test -s build/World-Conquest-Iran.apk
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ env.GODOT_ANDROID_KEYSTORE_DEBUG_PATH }}
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: ${{ env.GODOT_ANDROID_KEYSTORE_DEBUG_USER }}
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: ${{ env.GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD }}
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
