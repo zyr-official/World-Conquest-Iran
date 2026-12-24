@@ -182,7 +182,7 @@ func _draw() -> void:
 			xs.sort()
 			if xs.size() > 1 and xs[xs.size() - 1] - xs[0] > size.x * 0.75:
 				continue
-			draw_colored_polygon(points, fill, PackedVector2Array(), null, true, false)
+			draw_colored_polygon(points, fill)
 			_draw_pixel_terrain(points, fill, id)
 			draw_polyline(points, Color("#17231f"), 5.0, false)
 			var owner_edge := Color("#a5d982") if owner == 0 else Color("#e58a72") if owner == 1 else Color("#c8bd8c")
@@ -214,7 +214,9 @@ func _draw_pixel_ocean() -> void:
 func _draw_pixel_terrain(polygon: PackedVector2Array, base: Color, country_id: String) -> void:
 	if polygon.size() < 3:
 		return
-	var bounds := Geometry2D.get_rect(polygon)
+	var bounds: Rect2 = Rect2(polygon[0], Vector2.ZERO)
+	for point in polygon:
+		bounds = bounds.expand(point)
 	var start_x := maxi(0, int(floor(bounds.position.x / TERRAIN_TILE)))
 	var end_x := mini(int(ceil(size.x / TERRAIN_TILE)), int(ceil(bounds.end.x / TERRAIN_TILE)))
 	var start_y := maxi(0, int(floor(bounds.position.y / TERRAIN_TILE)))
