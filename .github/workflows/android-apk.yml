@@ -1,5 +1,5 @@
 name: Android APK
-# Rebuild after Android export preset SDK configuration fix
+# Rebuild after removing invalid SDK overrides from the Android preset
 
 on:
   push:
