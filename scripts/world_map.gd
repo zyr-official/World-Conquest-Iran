@@ -246,7 +246,7 @@ func _draw_building_markers() -> void:
 				draw_texture_rect(PIXEL_ART.naval_icon("warship"), Rect2(center.x + 34.0, unit_y + unit_size, unit_size, unit_size), false)
 
 func _draw_capital_markers() -> void:
-	if zoom < 1.65:
+	if zoom < 1.35:
 		return
 	for feature in features:
 		var country_id := str(feature.get("id", ""))
@@ -255,12 +255,39 @@ func _draw_capital_markers() -> void:
 		var center := _country_center(country_id)
 		if center == Vector2.ZERO or not Rect2(Vector2.ZERO, size).has_point(center):
 			continue
-		var capital_name := str(country_details[country_id].get("capital", ""))
+		var details: Dictionary = country_details[country_id]
+		var capital_name := str(details.get("capital", ""))
 		if capital_name.is_empty():
 			continue
 		var marker := Vector2(round(center.x / 4.0) * 4.0, round(center.y / 4.0) * 4.0)
-		draw_rect(Rect2(marker - Vector2(3, 3), Vector2(7, 7)), Color("#251d20"))
-		draw_rect(Rect2(marker - Vector2(1, 1), Vector2(3, 3)), Color("#f6d16d"))
+		var city_level := int(details.get("city", 0))
+		var city_scale := 1.0 + minf(float(city_level), 4.0) * 0.12
+		var roof := Color("#e7b85d") if int(owners.get(country_id, 1)) == 0 else Color("#c87958")
+		var wall := Color("#ead9ad")
+		var shadow := Color("#28211c")
+		# Tiny pixel-art capital: three buildings, dark outlines, lit windows and a flag.
+		var base := marker + Vector2(-11, -7)
+		_draw_pixel_building(base, Vector2(9, 10) * city_scale, roof, wall, shadow)
+		_draw_pixel_building(base + Vector2(11, -5), Vector2(11, 15) * city_scale, roof.lightened(0.12), wall, shadow)
+		_draw_pixel_building(base + Vector2(24, 1), Vector2(8, 9) * city_scale, roof.darkened(0.08), wall, shadow)
+		draw_rect(Rect2(marker + Vector2(16, -19), Vector2(2, 15)), shadow)
+		var flag_color := Color("#65bd59") if int(owners.get(country_id, 1)) == 0 else Color("#d65b4d")
+		draw_rect(Rect2(marker + Vector2(18, -19), Vector2(9, 6)), flag_color)
+		draw_rect(Rect2(marker + Vector2(18, -13), Vector2(9, 2)), Color("#f3e8ce"))
+		if zoom >= 1.8:
+			var font := ThemeDB.fallback_font
+			var label_size := font.get_string_size(capital_name, HORIZONTAL_ALIGNMENT_CENTER, -1, 8)
+			draw_string(font, marker + Vector2(18 - label_size.x * 0.5, 15), capital_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#fff0cf"))
+
+func _draw_pixel_building(origin: Vector2, building_size: Vector2, roof: Color, wall: Color, outline: Color) -> void:
+	var body := Rect2(origin, building_size)
+	draw_rect(body.grow(1.0), outline)
+	draw_rect(body, wall)
+	var roof_height := maxf(3.0, building_size.y * 0.32)
+	draw_rect(Rect2(origin + Vector2(-1, 0), Vector2(building_size.x + 2, roof_height)), roof)
+	draw_rect(Rect2(origin + Vector2(2, roof_height + 3), Vector2(2, 3)), Color("#6d9ac0"))
+	draw_rect(Rect2(origin + Vector2(building_size.x - 4, roof_height + 3), Vector2(2, 3)), Color("#6d9ac0"))
+	draw_rect(Rect2(origin + Vector2(building_size.x * 0.5 - 1, building_size.y - 4), Vector2(3, 4)), outline)
 
 func _draw_country_labels() -> void:
 	var font := ThemeDB.fallback_font
