@@ -143,6 +143,7 @@ func _build_ui() -> void:
 	var pause_button := Button.new()
 	pause_button.text = "Ⅱ"
 	pause_button.custom_minimum_size = Vector2(38, 30)
+	pause_button.process_mode = Node.PROCESS_MODE_ALWAYS
 	pause_button.pressed.connect(func() -> void: get_tree().paused = not get_tree().paused)
 	title_row.add_child(pause_button)
 
@@ -283,9 +284,9 @@ func _make_label(parent: Control, value: String) -> Label:
 func _add_action(parent: Control, caption: String, callback: Callable) -> void:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = Vector2(0, 54)
+	button.custom_minimum_size = Vector2(0, 42)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_font_size_override("font_size", 11)
 	button.add_theme_color_override("font_color", Color("#f4f0d8"))
 	button.add_theme_color_override("font_hover_color", Color("#ffffff"))
 	button.add_theme_stylebox_override("normal", _pixel_style(Color("#344b45")))
