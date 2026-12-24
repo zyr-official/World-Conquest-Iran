@@ -105,3 +105,48 @@ static func unit_icon(kind: String) -> Texture2D:
 		_block(image, 16, 2, 2, 6, Color("#bd5148"))
 	_block(image, 2, 28, 28, 2, INK)
 	return ImageTexture.create_from_image(image)
+
+static var _frame_cache: Dictionary = {}
+
+static func unit_frame(kind: String, frame: int) -> Texture2D:
+	var frame_id := posmod(frame, 2)
+	var cache_key := "unit:%s:%d" % [kind, frame_id]
+	if _frame_cache.has(cache_key):
+		return _frame_cache[cache_key]
+	var image := unit_icon(kind).get_image()
+	if kind == "soldier":
+		var leg_color := Color("#51403a")
+		if frame_id == 0:
+			_block(image, 10, 24, 5, 5, leg_color)
+			_block(image, 19, 22, 5, 7, leg_color)
+		else:
+			_block(image, 10, 22, 5, 7, leg_color)
+			_block(image, 19, 24, 5, 5, leg_color)
+	elif kind == "tank":
+		var tread := Color("#29332b") if frame_id == 0 else Color("#526344")
+		_block(image, 5, 25, 5, 3, tread)
+		_block(image, 21, 25, 5, 3, tread)
+		if frame_id == 1:
+			_block(image, 13, 8, 3, 2, Color("#d2df9a"))
+	else:
+		var wake := Color("#a5d9df") if frame_id == 0 else Color("#d5e9dc")
+		_block(image, 4, 28, 7, 2, wake)
+		_block(image, 19, 28, 8, 2, wake)
+	var texture := ImageTexture.create_from_image(image)
+	_frame_cache[cache_key] = texture
+	return texture
+
+static func naval_frame(kind: String, frame: int) -> Texture2D:
+	var frame_id := posmod(frame, 2)
+	var cache_key := "naval:%s:%d" % [kind, frame_id]
+	if _frame_cache.has(cache_key):
+		return _frame_cache[cache_key]
+	var image := naval_icon(kind).get_image()
+	var wave := Color("#b8e3e4") if frame_id == 0 else Color("#6fb2c5")
+	_block(image, 3, 28, 8, 2, wave)
+	_block(image, 20, 28, 9, 2, wave)
+	if frame_id == 1:
+		_block(image, 11, 25, 3, 2, Color("#d6edf0"))
+	var texture := ImageTexture.create_from_image(image)
+	_frame_cache[cache_key] = texture
+	return texture
