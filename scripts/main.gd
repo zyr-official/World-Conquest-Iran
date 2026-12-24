@@ -313,15 +313,5 @@ func _refresh() -> void:
 	gold_label.text = "طلا: %d" % gold
 	manpower_label.text = "نیروی انسانی: %d" % manpower
 	turn_label.text = "نوبت %d" % turn
-	for c in countries:
-		var id := str(c.id)
-		if not country_buttons.has(id):
-			continue
-		var owned := int(c.owner) == 0
-		var prefix := "★ " if owned else ""
-		var b: Button = country_buttons[id]
-		b.text = "%s%s\n⚔ %d  •  +%d" % [prefix, c.name, int(c.troops), int(c.income)]
-		var base: Color = OWN if owned else ENEMY
-		b.add_theme_stylebox_override("normal", _style(base, 9))
-		b.add_theme_stylebox_override("hover", _style(base.lightened(0.12), 9))
-		b.add_theme_stylebox_override("pressed", _style(base.darkened(0.12), 9))
+	if world_map != null:
+		world_map.set_campaign_state(countries, selected_id)
