@@ -4,12 +4,14 @@ class_name WorldMap
 signal country_selected(country_id: String)
 
 const MAP_FILE := "res://data/world_map.json"
-const LAND := Color("#34465c")
-const BORDER := Color("#71849b")
-const OWN := Color("#258b70")
-const ENEMY := Color("#8b4c58")
-const SELECTED := Color("#e2b34c")
-const OCEAN := Color("#101d2d")
+const LAND := Color("#536b62")
+const BORDER := Color("#17251f")
+const OWN := Color("#3d9b68")
+const ENEMY := Color("#b75c55")
+const SELECTED := Color("#f2c65d")
+const OCEAN := Color("#263f55")
+const GRID := Color("#34536a")
+const PIXEL_STEP := 2.0
 
 var features: Array = []
 var owners: Dictionary = {}
@@ -55,13 +57,21 @@ func _project(lon: float, lat: float) -> Vector2:
 	var x := (lon + 180.0) * scale
 	var clamped_lat := clampf(lat, view_min_lat, view_max_lat)
 	var y := (view_max_lat - clamped_lat) * scale
-	return offset + Vector2(x, y)
+	var point := offset + Vector2(x, y)
+	return Vector2(round(point.x / PIXEL_STEP) * PIXEL_STEP, round(point.y / PIXEL_STEP) * PIXEL_STEP)
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), OCEAN)
 	if not map_ready:
-		draw_string(ThemeDB.fallback_font, Vector2(16, 28), "World map data unavailable", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+		draw_string(ThemeDB.fallback_font, Vector2(16, 28), "WORLD MAP DATA MISSING", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
 		return
+
+	# Subtle square sea grid reinforces the pixel-art board-game presentation.
+	for x in range(0, int(size.x), 16):
+		draw_line(Vector2(x, 0), Vector2(x, size.y), GRID, 1.0, false)
+	for y in range(0, int(size.y), 16):
+		draw_line(Vector2(0, y), Vector2(size.x, y), GRID, 1.0, false)
+
 	for feature in features:
 		var id := str(feature.get("id", ""))
 		var owner := int(owners.get(id, -1))
@@ -86,9 +96,18 @@ func _draw() -> void:
 			if xs.size() > 1 and xs[xs.size() - 1] - xs[0] > size.x * 0.75:
 				continue
 			draw_colored_polygon(points, fill)
-			draw_polyline(points, BORDER, 0.8, true)
-	if size.x > 400:
-		draw_string(ThemeDB.fallback_font, Vector2(14, size.y - 12), "WORLD MAP • Select a highlighted campaign country", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#aebdd0"))
+			draw_polyline(points, BORDER, 1.5, false)
+
+	_draw_legend()
+
+func _draw_legend() -> void:
+	var y := size.y - 15.0
+	draw_rect(Rect2(10, y - 9, 9, 9), OWN)
+	draw_string(ThemeDB.fallback_font, Vector2(23, y), "YOUR LAND", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("#f4f0d8"))
+	draw_rect(Rect2(105, y - 9, 9, 9), ENEMY)
+	draw_string(ThemeDB.fallback_font, Vector2(118, y), "RIVAL", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("#f4f0d8"))
+	draw_rect(Rect2(174, y - 9, 9, 9), SELECTED)
+	draw_string(ThemeDB.fallback_font, Vector2(187, y), "SELECTED", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("#f4f0d8"))
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
