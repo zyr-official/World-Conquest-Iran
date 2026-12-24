@@ -1,16 +1,21 @@
 # World Conquest Iran — Development Roadmap
 
-This repository currently contains an early playable prototype and foundational systems. It is not yet a finished game.
+This repository contains an early Godot 4 campaign prototype. Features marked complete are implemented in source code but still require an in-engine and Android device test before release.
 
 ## Core campaign
-- [x] Godot 4 project configuration
-- [x] First territory selection and conquest prototype
-- [x] Full country database (176 entries)
-- [x] AI turn decision foundation
-- [x] Save/load utility foundation
-- [x] World map with simplified Natural Earth country outlines (176 countries)\n- [x] Tap-to-select the 24 currently playable countries on the map\n- [x] Full 176-country campaign database\n- [x] Approximate land-border adjacency generated from shared map edges\n- [x] Capital city data for countries with source records\n- [x] Start a new campaign as any mapped country\n- [ ] Higher-resolution borders and improved capital coverage
-- [x] Basic starting-country selection
-- [ ] Full economy, population, stability and research simulation
+- [x] Godot 4 project configuration and mobile renderer
+- [x] Country selection and simplified world map integration
+- [x] Country campaign data and land-neighbor targeting
+- [x] Basic recruitment and conquest loop
+- [x] Turn-based income and AI turn
+- [x] Save/load utility and campaign save integration
+- [x] Economy upgrades that increase recurring income
+- [x] Fortification action that adds defensive troops
+- [x] Population growth and stability values
+- [x] Stability-based tax income modifier
+- [ ] Balance pass and combat loss model
+- [ ] Higher-resolution borders and improved capital coverage
+- [ ] Full 176-country playable campaign data validation
 - [ ] Diplomacy, alliances, treaties and peace negotiations
 - [ ] Complete land, air and naval combat
 - [ ] Arsenal, technology tree and arms race
@@ -22,9 +27,9 @@ This repository currently contains an early playable prototype and foundational 
 - [ ] Anti-cheat validation and persistence
 
 ## Release
+- [ ] Automated Godot import and headless smoke test
 - [ ] Mobile UI and accessibility pass
-- [ ] Automated project import and headless smoke test
 - [ ] Android export templates and signed release build
 - [ ] Performance and device compatibility testing
 
-Online multiplayer and a complete world map require substantial additional implementation and testing. They are not included in the current prototype.
+Online multiplayer and a production-ready world campaign require substantial additional implementation and testing. The current prototype is not a finished release.
