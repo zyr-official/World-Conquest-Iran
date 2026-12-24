@@ -44,6 +44,9 @@ var attack_force_slider: HSlider
 var ai_decision_timer := 3.5
 var diplomacy: Dictionary = {}
 var diplomacy_turns: Dictionary = {}
+var pending_building := ""
+var research_points := 0
+var technology_level := 0
 
 func _ready() -> void:
 	rng.randomize()
@@ -247,6 +250,36 @@ func _build_ui() -> void:
 	_add_action(system_tab, "بارگذاری", _load_game)
 	_add_action(system_tab, "انتخاب کشور", _start_with_selected_country)
 
+	var construction_tab := GridContainer.new()
+	construction_tab.name = "ساخت‌وساز"
+	construction_tab.columns = 2
+	tabs.add_child(construction_tab)
+	_add_action(construction_tab, "کارخانه\n۲۰۰🪙", func() -> void: _begin_building("factory"))
+	_add_action(construction_tab, "آزمایشگاه\n۲۲۰🪙", func() -> void: _begin_building("lab"))
+	_add_action(construction_tab, "پادگان\n۱۸۰🪙", func() -> void: _begin_building("barracks"))
+	_add_action(construction_tab, "بندر\n۲۵۰🪙", func() -> void: _begin_building("port"))
+
+	var navy_tab := GridContainer.new()
+	navy_tab.name = "نیروی دریایی"
+	navy_tab.columns = 2
+	tabs.add_child(navy_tab)
+	_add_action(navy_tab, "ساخت ناو\n۳۰۰🪙", _build_ship)
+	_add_action(navy_tab, "وضعیت ناوگان", _show_navy)
+
+	var research_tab := GridContainer.new()
+	research_tab.name = "تحقیق"
+	research_tab.columns = 2
+	tabs.add_child(research_tab)
+	_add_action(research_tab, "ارتقای فناوری\n۵۰ امتیاز", _upgrade_technology)
+	_add_action(research_tab, "گزارش تحقیق", _show_research)
+
+	var strikes_tab := GridContainer.new()
+	strikes_tab.name = "حملات ویژه"
+	strikes_tab.columns = 2
+	tabs.add_child(strikes_tab)
+	_add_action(strikes_tab, "حمله موشکی\n۲۵۰🪙", _launch_strike)
+	_add_action(strikes_tab, "اطلاعات هدف", _show_target_intel)
+
 	battle_label = Label.new()
 	battle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	battle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -336,6 +369,9 @@ func _on_map_country_selected(id: String) -> void:
 	if _country(id).is_empty():
 		_set_status("این کشور هنوز در داده‌های قابل‌بازی نیست.")
 		return
+	if not pending_building.is_empty():
+		_place_building(id)
+		return
 	_select_country(id)
 
 func _select_country(id: String) -> void:
@@ -388,7 +424,7 @@ func _recruit() -> void:
 		return
 	gold -= RECRUIT_COST
 	manpower -= RECRUIT_MANPOWER
-	country["troops"] = int(country.get("troops", 0)) + RECRUIT_AMOUNT
+	country["troops"] = int(country.get("troops", 0)) + RECRUIT_AMOUNT + int(country.get("recruit_bonus", 0)) + technology_level * 2
 	_set_status("۱۰ سرباز در %s استخدام شدند." % country.get("name", selected_id))
 	_select_country(selected_id)
 
@@ -450,6 +486,101 @@ func _build_bunker() -> void:
 	country["bunker_level"] = int(country.get("bunker_level", 0)) + 1
 	_set_status("پناهگاه نظامی ساخته شد؛ قدرت دفاعی این کشور ۲۰ واحد افزایش یافت.")
 	_select_country(selected_id)
+
+func _begin_building(building_type: String) -> void:
+	var current := _country(selected_id)
+	if current.is_empty() or int(current.get("owner", 1)) != 0:
+		_set_status("ابتدا یکی از قلمروهای خودت را انتخاب کن.")
+		return
+	pending_building = building_type
+	var names := {"factory": "کارخانه", "lab": "آزمایشگاه تحقیقاتی", "barracks": "پادگان", "port": "بندر"}
+	_set_status("حالت ساخت %s فعال شد؛ حالا روی یکی از قلمروهای خودت روی نقشه بزن." % names.get(building_type, building_type))
+
+func _place_building(country_id: String) -> void:
+	var target := _country(country_id)
+	if target.is_empty() or int(target.get("owner", 1)) != 0:
+		_set_status("ساختمان فقط در قلمرو تحت کنترل خودت قابل ساخت است.")
+		return
+	var costs := {"factory": 200, "lab": 220, "barracks": 180, "port": 250}
+	var key := pending_building
+	var cost := int(costs.get(key, 999999))
+	if gold < cost:
+		pending_building = ""
+		_set_status("طلای کافی برای ساخت این ساختمان نداری.")
+		return
+	var levels_key := key + "_level"
+	gold -= cost
+	target[levels_key] = int(target.get(levels_key, 0)) + 1
+	match key:
+		"factory":
+			target["income"] = int(target.get("income", 0)) + 6
+		"lab":
+			target["research_income"] = int(target.get("research_income", 0)) + 5
+		"barracks":
+			target["recruit_bonus"] = int(target.get("recruit_bonus", 0)) + 5
+		"port":
+			target["naval_capacity"] = int(target.get("naval_capacity", 0)) + 2
+	pending_building = ""
+	_set_status("ساختمان با موفقیت در %s ساخته شد." % target.get("name", country_id))
+	_select_country(country_id)
+
+func _build_ship() -> void:
+	var country := _country(selected_id)
+	if country.is_empty() or int(country.get("owner", 1)) != 0:
+		_set_status("برای ساخت ناو، قلمرو خودت را انتخاب کن.")
+		return
+	if int(country.get("port_level", 0)) < 1 or int(country.get("naval_capacity", 0)) <= int(country.get("ships", 0)):
+		_set_status("ابتدا در این قلمرو بندر بساز یا ظرفیت بندر را ارتقا بده.")
+		return
+	if gold < 300:
+		_set_status("برای ساخت ناو ۳۰۰ طلا لازم داری.")
+		return
+	gold -= 300
+	country["ships"] = int(country.get("ships", 0)) + 1
+	_set_status("یک ناو به ناوگان %s اضافه شد." % country.get("name", selected_id))
+	_select_country(selected_id)
+
+func _show_navy() -> void:
+	var ships := 0
+	var ports := 0
+	for country in countries:
+		if int(country.get("owner", 1)) == 0:
+			ships += int(country.get("ships", 0))
+			ports += int(country.get("port_level", 0))
+	_set_status("ناوگان: %d ناو | بنادر فعال: %d" % [ships, ports])
+
+func _show_research() -> void:
+	_set_status("امتیاز تحقیق: %d | سطح فناوری: %d | تولید تحقیق با آزمایشگاه‌ها در پایان هر نوبت." % [research_points, technology_level])
+
+func _upgrade_technology() -> void:
+	if research_points < 50:
+		_set_status("برای ارتقای فناوری به ۵۰ امتیاز تحقیق نیاز داری.")
+		return
+	research_points -= 50
+	technology_level += 1
+	_set_status("فناوری به سطح %d رسید؛ قدرت نیروهای ارتش افزایش یافت." % technology_level)
+
+func _show_target_intel() -> void:
+	var target := _country(selected_id)
+	if target.is_empty() or int(target.get("owner", 1)) == 0:
+		_set_status("برای شناسایی، یک کشور رقیب را انتخاب کن.")
+		return
+	_set_status("اطلاعات %s: %d سرباز | درآمد %d | ثبات %d%%" % [target.get("name", selected_id), int(target.get("troops", 0)), int(target.get("income", 0)), int(target.get("stability", 70))])
+
+func _launch_strike() -> void:
+	var target := _country(selected_id)
+	if target.is_empty() or int(target.get("owner", 1)) == 0:
+		_set_status("برای حمله ویژه یک کشور رقیب را انتخاب کن.")
+		return
+	if gold < 250:
+		_set_status("برای حمله موشکی ۲۵۰ طلا لازم داری.")
+		return
+	gold -= 250
+	var damage := 20 + technology_level * 5
+	var remaining := max(0, int(target.get("troops", 0)) - damage)
+	target["troops"] = remaining
+	_set_status("حمله موشکی به %s انجام شد؛ %d نیروی دشمن از بین رفت." % [target.get("name", selected_id), damage])
+	_refresh()
 
 func _toggle_alliance() -> void:
 	var country := _country(selected_id)
@@ -560,9 +691,9 @@ func _update_battles() -> void:
 		if float(battle.get("elapsed", 0.0)) < float(battle.get("duration", BATTLE_DURATION)):
 			continue
 		var attackers := int(battle.get("troops", 0))
-		var defenders := int(target.get("troops", 0)) + int(target.get("bunker_level", 0)) * BUNKER_DEFENSE
+		var defenders := int(target.get("troops", 0)) + int(target.get("bunker_level", 0)) * BUNKER_DEFENSE + technology_level * 2
 		if attackers > defenders:
-			var survivors := max(5, attackers - int(ceil(float(defenders) * 0.65)))
+			var survivors := max(5, attackers - int(ceil(float(defenders) * 0.65)) + technology_level * 2)
 			target["owner"] = attacker_owner
 			target["troops"] = survivors
 			target["stability"] = 45
@@ -605,9 +736,11 @@ func _end_turn() -> void:
 	turn += 1
 	_tick_diplomacy()
 	var income := 0
+	var research_gain := 0
 	var population_growth := 0
 	for country in countries:
 		if int(country.get("owner", 1)) == 0:
+			research_gain += int(country.get("research_income", 0))
 			var stability := int(country.get("stability", 70))
 			var tax_modifier := 0.5 + float(stability) / 200.0
 			income += int(round(float(country.get("income", 0)) * tax_modifier))
@@ -617,6 +750,7 @@ func _end_turn() -> void:
 		else:
 			country["gold"] = int(country.get("gold", 0)) + int(country.get("income", 0))
 	gold += income
+	research_points += research_gain
 	manpower += min(25, population_growth)
 	_run_ai_turns()
 	_set_status("درآمد این نوبت: %d طلا | نیروی انسانی جدید: %d" % [income, min(25, population_growth)])
@@ -687,7 +821,7 @@ func _run_ai_realtime() -> void:
 	_refresh()
 
 func _save_game() -> void:
-	var state := {"gold": gold, "manpower": manpower, "turn": turn, "selected_id": selected_id, "countries": countries, "active_battles": active_battles, "ceasefire_remaining": ceasefire_remaining, "diplomacy": diplomacy, "diplomacy_turns": diplomacy_turns}
+	var state := {"gold": gold, "manpower": manpower, "turn": turn, "selected_id": selected_id, "countries": countries, "active_battles": active_battles, "ceasefire_remaining": ceasefire_remaining, "diplomacy": diplomacy, "diplomacy_turns": diplomacy_turns, "research_points": research_points, "technology_level": technology_level}
 	var result: Error = SaveManager.save_campaign(state)
 	_set_status("بازی ذخیره شد." if result == OK else "ذخیره بازی ناموفق بود.")
 
@@ -716,6 +850,8 @@ func _load_game() -> void:
 	ai_decision_timer = 3.5
 	diplomacy = state.get("diplomacy", {})
 	diplomacy_turns = state.get("diplomacy_turns", {})
+	research_points = int(state.get("research_points", 0))
+	technology_level = int(state.get("technology_level", 0))
 	_set_status("ذخیره بازی بارگذاری شد.")
 	_select_country(selected_id)
 	_refresh()
