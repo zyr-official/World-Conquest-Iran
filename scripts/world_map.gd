@@ -174,7 +174,9 @@ func _draw() -> void:
 				continue
 			draw_colored_polygon(points, fill, PackedVector2Array(), null, true, false)
 			_draw_pixel_terrain(points, fill, id)
-			draw_polyline(points, BORDER, 3.0, false)
+			draw_polyline(points, Color("#17231f"), 5.0, false)
+			var owner_edge := Color("#a5d982") if owner == 0 else Color("#e58a72") if owner == 1 else Color("#c8bd8c")
+			draw_polyline(points, owner_edge, 2.0, false)
 	_draw_infrastructure_details()
 	_draw_country_labels()
 	_draw_capital_markers()
@@ -255,15 +257,23 @@ func _draw_infrastructure_details() -> void:
 				var snapped := Vector2(round(point.x / 4.0) * 4.0, round(point.y / 4.0) * 4.0)
 				draw_rect(Rect2(snapped - Vector2(3, 3), Vector2(8, 8)), Color("#403b35"))
 				draw_rect(Rect2(snapped - Vector2(1, 1), Vector2(4, 4)), Color("#b69a70"))
+		if factory_level > 0 and zoom >= 1.2:
+			var chimney := center + Vector2(25, -25)
+			var smoke_frame := int(Time.get_ticks_msec() / 260) % 2
+			draw_rect(Rect2(chimney, Vector2(6, 15)), Color("#574637"))
+			draw_rect(Rect2(chimney + Vector2(1, -4 - smoke_frame * 3), Vector2(4, 4)), Color("#b5b7a5"))
+			draw_rect(Rect2(chimney + Vector2(5, -8 - smoke_frame * 2), Vector2(3, 3)), Color("#858f8b"))
 		if port_level > 0 and zoom >= 1.15:
 			var dock := center + Vector2(-27.0, 25.0)
 			var snapped_dock := Vector2(round(dock.x / 4.0) * 4.0, round(dock.y / 4.0) * 4.0)
-			draw_rect(Rect2(snapped_dock - Vector2(5, 2), Vector2(26, 10)), Color("#263b42"))
-			draw_rect(Rect2(snapped_dock - Vector2(3, 1), Vector2(22, 6)), Color("#b58b57"))
-			draw_rect(Rect2(snapped_dock + Vector2(1, -5), Vector2(3, 7)), Color("#e0c17a"))
-			draw_rect(Rect2(snapped_dock + Vector2(12, -5), Vector2(3, 7)), Color("#e0c17a"))
+			draw_rect(Rect2(snapped_dock - Vector2(7, 3), Vector2(30, 13)), Color("#172f3b"))
+			draw_rect(Rect2(snapped_dock - Vector2(5, 2), Vector2(26, 9)), Color("#b58b57"))
+			draw_rect(Rect2(snapped_dock - Vector2(3, 1), Vector2(22, 5)), Color("#d3ae70"))
+			for pier_x in [1, 12, 23]:
+				draw_rect(Rect2(snapped_dock + Vector2(pier_x, -6), Vector2(3, 8)), Color("#e0c17a"))
 			if int(details.get("ships", 0)) > 0:
-				draw_texture_rect(PIXEL_ART.naval_icon("warship"), Rect2(snapped_dock + Vector2(7, -17), Vector2(16, 16)), false)
+				var ship_frame := int(Time.get_ticks_msec() / 320) % 2
+				draw_texture_rect(PIXEL_ART.naval_frame("warship", ship_frame), Rect2(snapped_dock + Vector2(7, -20), Vector2(18, 18)), false)
 
 func _draw_building_markers() -> void:
 	var font := ThemeDB.fallback_font
@@ -420,10 +430,13 @@ func _draw_battles() -> void:
 				_draw_artillery_salvo(start, finish, progress, artillery_count)
 		var snapped_marker := Vector2(round(marker.x / 4.0) * 4.0, round(marker.y / 4.0) * 4.0)
 		draw_rect(Rect2(snapped_marker - Vector2(9, 8), Vector2(18, 16)), Color("#171719"))
+		var sprite_frame := int(float(battle.get("elapsed", 0.0)) * 6.0) % 2
 		if is_naval:
-			draw_texture_rect(PIXEL_ART.naval_icon("warship"), Rect2(snapped_marker - Vector2(8, 8), Vector2(16, 16)), false)
+			draw_texture_rect(PIXEL_ART.naval_frame("warship", sprite_frame), Rect2(snapped_marker - Vector2(9, 9), Vector2(18, 18)), false)
 		else:
-			draw_texture_rect(PIXEL_ART.unit_icon("soldier"), Rect2(snapped_marker - Vector2(8, 8), Vector2(16, 16)), false)
+			var battle_units: Dictionary = battle.get("units", {})
+			var moving_kind := "tank" if int(battle_units.get("tank", 0)) > 0 else "soldier"
+			draw_texture_rect(PIXEL_ART.unit_frame(moving_kind, sprite_frame), Rect2(snapped_marker - Vector2(9, 9), Vector2(18, 18)), false)
 		draw_rect(Rect2(snapped_marker - Vector2(9, 8), Vector2(18, 16)), route_color, false, 1.0)
 		var force_text := str(int(battle.get("troops", 0)))
 		draw_string(ThemeDB.fallback_font, snapped_marker + Vector2(11, 3), force_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#fff2c7"))
