@@ -16,6 +16,9 @@ const FORTIFY_AMOUNT := 20
 const BATTLE_DURATION := 9.0
 const START_CEASEFIRE := 25.0
 
+const BUILDING_COSTS := {"farm": 140, "factory": 200, "market": 180, "lab": 220, "city": 160, "port": 250, "shipyard": 320, "barracks": 180, "army_base": 280, "fortress": 260, "missile_silo": 350, "air_defense": 240, "radar": 300, "artillery_depot": 290}
+const BUILDING_NAMES := {"farm": "مزرعه", "factory": "کارخانه", "market": "بازار", "lab": "آزمایشگاه", "city": "شهر", "port": "بندرگاه", "shipyard": "کارخانه کشتی‌سازی", "barracks": "پادگان", "army_base": "پایگاه ارتش", "fortress": "دژ دفاعی", "missile_silo": "سیلوی موشک", "air_defense": "پدافند هوایی", "radar": "رادار", "artillery_depot": "انبار توپخانه"}
+const BUILDING_ICONS := {"farm": "🌾", "factory": "🏭", "market": "💰", "lab": "🧪", "city": "🏙️", "port": "⚓", "shipyard": "🚢", "barracks": "🪖", "army_base": "🎖️", "fortress": "🏰", "missile_silo": "🚀", "air_defense": "🛡️", "radar": "📡", "artillery_depot": "💣"}
 const INDUSTRY_COST := 150
 const INDUSTRY_INCOME_GAIN := 5
 const BUNKER_COST := 120
@@ -339,26 +342,35 @@ func _build_ui() -> void:
 	_add_action(system_tab, "چالش روزانه", _start_daily_challenge)
 	_add_action(system_tab, "کمپین تاریخی", _show_historical_campaign_menu)
 
-	var construction_tab := GridContainer.new()
-	construction_tab.name = "ساخت‌وساز"
-	construction_tab.columns = 2
-	tabs.add_child(construction_tab)
-	_add_action(construction_tab, "کارخانه\n۲۰۰🪙", func() -> void: _begin_building("factory"))
-	_add_action(construction_tab, "آزمایشگاه\n۲۲۰🪙", func() -> void: _begin_building("lab"))
-	_add_action(construction_tab, "پادگان\n۱۸۰🪙", func() -> void: _begin_building("barracks"))
-	_add_action(construction_tab, "بندر\n۲۵۰🪙", func() -> void: _begin_building("port"))
-	_add_action(construction_tab, "شهر\n۱۶۰🪙", func() -> void: _begin_building("city"))
-	_add_action(construction_tab, "پایگاه ارتش\n۲۸۰🪙", func() -> void: _begin_building("army_base"))
-	_add_action(construction_tab, "سیلوی موشک\n۳۵۰🪙", func() -> void: _begin_building("missile_silo"))
-	_add_action(construction_tab, "پدافند هوایی\n۲۴۰🪙", func() -> void: _begin_building("air_defense"))
+	var construction_tabs := TabContainer.new()
+	construction_tabs.name = "ساخت‌وساز"
+	construction_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.add_child(construction_tabs)
 
-	var navy_tab := GridContainer.new()
-	navy_tab.name = "نیروی دریایی"
-	navy_tab.columns = 2
-	tabs.add_child(navy_tab)
-	_add_action(navy_tab, "ساخت ناو\n۳۰۰🪙", _build_ship)
-	_add_action(navy_tab, "وضعیت ناوگان", _show_navy)
-	_add_action(navy_tab, "تهاجم دریایی", _naval_invasion)
+	var economy_buildings := GridContainer.new()
+	economy_buildings.name = "اقتصادی"
+	economy_buildings.columns = 2
+	construction_tabs.add_child(economy_buildings)
+	for key in ["farm", "factory", "market", "lab", "city"]:
+		_add_building_card(economy_buildings, key)
+
+	var navy_buildings := GridContainer.new()
+	navy_buildings.name = "دریایی"
+	navy_buildings.columns = 2
+	construction_tabs.add_child(navy_buildings)
+	_add_building_card(navy_buildings, "port")
+	_add_building_card(navy_buildings, "shipyard")
+	_add_action(navy_buildings, "⚓ ناو جنگی | ۳۰۰🪙", func() -> void: _build_naval_unit("warship"))
+	_add_action(navy_buildings, "🚢 ناو ترابری | ۲۵۰🪙", func() -> void: _build_naval_unit("transport"))
+	_add_action(navy_buildings, "وضعیت ناوگان", _show_navy)
+	_add_action(navy_buildings, "تهاجم دریایی", _naval_invasion)
+
+	var military_buildings := GridContainer.new()
+	military_buildings.name = "نظامی"
+	military_buildings.columns = 2
+	construction_tabs.add_child(military_buildings)
+	for key in ["barracks", "army_base", "fortress", "missile_silo", "air_defense", "radar", "artillery_depot"]:
+		_add_building_card(military_buildings, key)
 
 	var arsenal_tab := GridContainer.new()
 	arsenal_tab.name = "زرادخانه"
@@ -527,11 +539,18 @@ func _start_with_selected_country() -> void:
 		country["troops"] = int(country.get("army", 50))
 		country["stability"] = 70
 		country["level"] = 1
+		country["farm_level"] = 0
 		country["factory_level"] = 0
+		country["market_level"] = 0
 		country["industry_level"] = 0
 		country["lab_level"] = 0
 		country["barracks_level"] = 0
 		country["port_level"] = 0
+		country["shipyard_level"] = 0
+		country["fortress_level"] = 0
+		country["radar_level"] = 0
+		country["artillery_depot_level"] = 0
+		country["naval_units"] = {"warship": 0, "transport": 0}
 		country["city_level"] = 0
 		country["army_base_level"] = 0
 		country["air_base_level"] = 0
@@ -653,14 +672,61 @@ func _begin_building(building_type: String) -> void:
 	var names := {"factory": "کارخانه", "lab": "آزمایشگاه تحقیقاتی", "barracks": "پادگان", "port": "بندر", "city": "شهر", "army_base": "پایگاه ارتش", "missile_silo": "سیلوی موشک", "air_defense": "پدافند هوایی"}
 	_set_status("حالت ساخت %s فعال شد؛ حالا روی یکی از قلمروهای خودت روی نقشه بزن." % names.get(building_type, building_type))
 
+func _add_building_card(parent: Control, building_key: String) -> void:
+	var selected := _country(selected_id)
+	var level := int(selected.get(building_key + "_level", 0)) if not selected.is_empty() else 0
+	var base_cost := int(BUILDING_COSTS.get(building_key, 999999))
+	var next_cost := base_cost * (level + 1)
+	var icon := str(BUILDING_ICONS.get(building_key, "🏗️"))
+	var caption := "%s %s\nسطح %d → %d\n%d طلا" % [icon, str(BUILDING_NAMES.get(building_key, building_key)), level, mini(5, level + 1), next_cost]
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(0, 66)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size", 11)
+	button.add_theme_color_override("font_color", TEXT)
+	button.add_theme_stylebox_override("normal", _pixel_style(Color("#30251d")))
+	button.add_theme_stylebox_override("hover", _pixel_style(Color("#57402a")))
+	button.add_theme_stylebox_override("pressed", _pixel_style(Color("#8a642e")))
+	button.pressed.connect(func() -> void: _begin_building(building_key))
+	parent.add_child(button)
+
+func _build_naval_unit(unit_type: String) -> void:
+	var country := _country(selected_id)
+	if country.is_empty() or int(country.get("owner", 1)) != 0:
+		_set_status("برای ساخت ناو، قلمرو خودت را انتخاب کن.")
+		return
+	if not COASTAL_COUNTRIES.has(selected_id):
+		_set_status("کشور انتخابی ساحلی نیست.")
+		return
+	if int(country.get("port_level", 0)) < 1 or int(country.get("shipyard_level", 0)) < 1:
+		_set_status("برای ساخت ناو، بندرگاه و کارخانه کشتی‌سازی بساز.")
+		return
+	var costs := {"warship": 300, "transport": 250}
+	var cost := int(costs.get(unit_type, 999999))
+	var naval_units: Dictionary = country.get("naval_units", {"warship": 0, "transport": 0})
+	var total_ships := int(naval_units.get("warship", 0)) + int(naval_units.get("transport", 0))
+	if total_ships >= int(country.get("naval_capacity", 0)):
+		_set_status("ظرفیت ناوگان پر شده؛ بندرگاه را ارتقا بده.")
+		return
+	if gold < cost:
+		_set_status("طلای کافی برای ساخت این شناور نداری.")
+		return
+	gold -= cost
+	naval_units[unit_type] = int(naval_units.get(unit_type, 0)) + 1
+	country["naval_units"] = naval_units
+	country["ships"] = total_ships + 1
+	_log_event("%s یک شناور %s ساخت." % [country.get("name", selected_id), "جنگی" if unit_type == "warship" else "ترابری"])
+	_set_status("شناور جدید به ناوگان اضافه شد.")
+	_select_country(selected_id)
+
 func _place_building(country_id: String) -> void:
 	var target := _country(country_id)
 	if target.is_empty() or int(target.get("owner", 1)) != 0:
 		_set_status("ساختمان فقط در قلمرو تحت کنترل خودت قابل ساخت است.")
 		return
-	var costs := {"factory": 200, "lab": 220, "barracks": 180, "port": 250, "city": 160, "army_base": 280, "missile_silo": 350, "air_defense": 240}
 	var key := pending_building
-	var cost := int(costs.get(key, 999999))
+	var cost := int(BUILDING_COSTS.get(key, 999999))
 	if gold < cost:
 		pending_building = ""
 		_set_status("طلای کافی برای ساخت این ساختمان نداری.")
@@ -671,7 +737,7 @@ func _place_building(country_id: String) -> void:
 		pending_building = ""
 		_set_status("این ساختمان به حداکثر سطح ۵ رسیده است.")
 		return
-	if key == "port" and not COASTAL_COUNTRIES.has(country_id):
+	if (key == "port" or key == "shipyard") and not COASTAL_COUNTRIES.has(country_id):
 		pending_building = ""
 		_set_status("بندر فقط در کشور ساحلی قابل ساخت است.")
 		return
@@ -683,14 +749,26 @@ func _place_building(country_id: String) -> void:
 	gold -= cost
 	target[levels_key] = current_level + 1
 	match key:
+		"farm":
+			target["farm_level"] = int(target.get("farm_level", 0)) + 1
 		"factory":
 			target["income"] = int(target.get("income", 0)) + 6
+		"market":
+			target["income"] = int(target.get("income", 0)) + 5
 		"lab":
 			target["research_income"] = int(target.get("research_income", 0)) + 5
 		"barracks":
 			target["recruit_bonus"] = int(target.get("recruit_bonus", 0)) + 5
 		"port":
 			target["naval_capacity"] = int(target.get("naval_capacity", 0)) + 2
+		"shipyard":
+			target["naval_capacity"] = int(target.get("naval_capacity", 0)) + 1
+		"fortress":
+			target["bunker_level"] = int(target.get("bunker_level", 0)) + 1
+		"radar":
+			target["radar_level"] = int(target.get("radar_level", 0)) + 1
+		"artillery_depot":
+			target["artillery_depot_level"] = int(target.get("artillery_depot_level", 0)) + 1
 		"city":
 			target["population_cap"] = int(target.get("population_cap", 5000000)) + 5000000
 			target["income"] = int(target.get("income", 0)) + 2
@@ -1025,8 +1103,8 @@ func _build_ship() -> void:
 	if not COASTAL_COUNTRIES.has(selected_id):
 		_set_status("برای ساخت ناو باید کشور ساحلی انتخاب کنی.")
 		return
-	if int(country.get("port_level", 0)) < 1 or int(country.get("naval_capacity", 0)) <= int(country.get("ships", 0)):
-		_set_status("ابتدا در این قلمرو بندر بساز یا ظرفیت بندر را ارتقا بده.")
+	if int(country.get("port_level", 0)) < 1 or int(country.get("shipyard_level", 0)) < 1 or int(country.get("naval_capacity", 0)) <= int(country.get("ships", 0)):
+		_set_status("ابتدا بندرگاه و کارخانه کشتی‌سازی بساز و ظرفیت ناوگان را افزایش بده.")
 		return
 	if gold < 300:
 		_set_status("برای ساخت ناو ۳۰۰ طلا لازم داری.")
@@ -1274,7 +1352,8 @@ func _update_battles() -> void:
 			continue
 		var attackers := int(battle.get("troops", 0))
 		var attack_power := attackers + _battle_unit_power(battle) + int(research_levels.get("weapons", 0)) * 5 + int(research_levels.get("artillery", 0)) * 4
-		var defenders := int(target.get("troops", 0)) + _unit_power(target) + int(target.get("bunker_level", 0)) * BUNKER_DEFENSE + technology_level * 2 + int(research_levels.get("defense", 0)) * 6
+		attack_power += int(source.get("artillery_depot_level", 0)) * 4
+		var defenders := int(target.get("troops", 0)) + _unit_power(target) + int(target.get("bunker_level", 0)) * BUNKER_DEFENSE + int(target.get("fortress_level", 0)) * 12 + technology_level * 2 + int(research_levels.get("defense", 0)) * 6
 		if attack_power > defenders:
 			var survivors := maxi(5, attack_power - int(ceil(float(defenders) * 0.65)) + technology_level * 2)
 			target["owner"] = attacker_owner
@@ -1364,8 +1443,9 @@ func _end_turn() -> void:
 			var tax_modifier := 0.5 + float(stability) / 200.0
 			tax_modifier *= 1.0 + float(research_levels.get("economy", 0)) * 0.05
 			income += int(round(float(country.get("income", 0)) * tax_modifier))
-			population_growth += max(1, int(int(country.get("population", 0)) / 1000000))
+			population_growth += max(1, int(int(country.get("population", 0)) / 1000000)) + int(country.get("farm_level", 0)) * 2
 			country["population"] = mini(int(country.get("population_cap", 5000000)), int(country.get("population", 0)) + population_growth * 100)
+			income += int(country.get("market_level", 0)) * 2
 			country["stability"] = min(100, stability + 1)
 		else:
 			country["gold"] = int(country.get("gold", 0)) + int(country.get("income", 0))
