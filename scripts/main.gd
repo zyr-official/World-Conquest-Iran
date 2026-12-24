@@ -1513,7 +1513,7 @@ func _end_turn() -> void:
 			var tax_modifier := 0.5 + float(stability) / 200.0
 			tax_modifier *= 1.0 + float(research_levels.get("economy", 0)) * 0.05
 			income += int(round(float(country.get("income", 0)) * tax_modifier))
-			var country_growth := max(1, int(int(country.get("population", 0)) / 1000000)) + int(country.get("farm_level", 0)) * 2
+			var country_growth: int = maxi(1, int(country.get("population", 0)) / 1000000) + int(country.get("farm_level", 0)) * 2
 			population_growth += country_growth
 			country["population"] = mini(int(country.get("population_cap", 5000000)), int(country.get("population", 0)) + country_growth * 100)
 			income += int(country.get("market_level", 0)) * 2
