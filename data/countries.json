@@ -127,6 +127,10 @@
       "income": 16,
       "army": 65,
       "neighbors": [
+        "CHL",
+        "URY",
+        "BOL",
+        "PRY",
         "BRA"
       ]
     },
@@ -252,8 +256,20 @@
       "income": 32,
       "army": 175,
       "neighbors": [
+        "KAZ",
+        "AZE",
+        "GEO",
         "UKR",
-        "CHN"
+        "BLR",
+        "LVA",
+        "EST",
+        "FIN",
+        "NOR",
+        "PRK",
+        "CHN",
+        "MNG",
+        "POL",
+        "LTU"
       ]
     },
     {
@@ -323,7 +339,13 @@
       "capital": "پرتوریا",
       "income": 15,
       "army": 60,
-      "neighbors": []
+      "neighbors": [
+        "NAM",
+        "BWA",
+        "ZWE",
+        "MOZ",
+        "SWZ"
+      ]
     },
     {
       "id": "LSO",
@@ -342,7 +364,9 @@
       "income": 18,
       "army": 75,
       "neighbors": [
-        "USA"
+        "USA",
+        "BLZ",
+        "GTM"
       ]
     },
     {
@@ -366,6 +390,14 @@
       "army": 100,
       "neighbors": [
         "ARG",
+        "URY",
+        "PRY",
+        "BOL",
+        "PER",
+        "COL",
+        "VEN",
+        "GUY",
+        "SUR",
         "FRA"
       ]
     },
@@ -549,8 +581,13 @@
       "army": 105,
       "neighbors": [
         "BRA",
+        "SUR",
         "DEU",
-        "ESP"
+        "CHE",
+        "ITA",
+        "ESP",
+        "BEL",
+        "LUX"
       ]
     },
     {
@@ -719,7 +756,11 @@
       "capital": "آبوجا",
       "income": 14,
       "army": 70,
-      "neighbors": []
+      "neighbors": [
+        "BEN",
+        "NER",
+        "CMR"
+      ]
     },
     {
       "id": "CMR",
@@ -1136,6 +1177,8 @@
       "income": 13,
       "army": 70,
       "neighbors": [
+        "JOR",
+        "KWT",
         "SYR",
         "TUR",
         "IRN",
@@ -1278,8 +1321,12 @@
       "income": 30,
       "army": 160,
       "neighbors": [
+        "MMR",
+        "BGD",
         "PAK",
-        "CHN"
+        "CHN",
+        "NPL",
+        "BTN"
       ]
     },
     {
@@ -1340,9 +1387,12 @@
       "income": 8,
       "army": 45,
       "neighbors": [
+        "UZB",
         "PAK",
+        "TJK",
         "CHN",
-        "IRN"
+        "IRN",
+        "TKM"
       ]
     },
     {
@@ -1398,7 +1448,10 @@
         "IRQ",
         "PAK",
         "AFG",
-        "TUR"
+        "TKM",
+        "TUR",
+        "AZE",
+        "ARM"
       ]
     },
     {
@@ -1409,6 +1462,9 @@
       "income": 7,
       "army": 40,
       "neighbors": [
+        "ISR",
+        "LBN",
+        "JOR",
         "IRQ",
         "TUR"
       ]
@@ -1462,7 +1518,13 @@
       "income": 14,
       "army": 90,
       "neighbors": [
-        "RUS"
+        "RUS",
+        "BLR",
+        "ROU",
+        "MDA",
+        "HUN",
+        "SVK",
+        "POL"
       ]
     },
     {
@@ -1591,7 +1653,15 @@
       "income": 28,
       "army": 110,
       "neighbors": [
-        "FRA"
+        "FRA",
+        "POL",
+        "AUT",
+        "CZE",
+        "CHE",
+        "LUX",
+        "BEL",
+        "NLD",
+        "DNK"
       ]
     },
     {
@@ -1617,7 +1687,10 @@
       "income": 12,
       "army": 65,
       "neighbors": [
-        "TUR"
+        "BGR",
+        "TUR",
+        "ALB",
+        "MKD"
       ]
     },
     {
@@ -1631,7 +1704,10 @@
         "IRQ",
         "IRN",
         "SYR",
-        "GRC"
+        "ARM",
+        "BGR",
+        "GRC",
+        "GEO"
       ]
     },
     {
@@ -1735,7 +1811,8 @@
       "income": 20,
       "army": 80,
       "neighbors": [
-        "FRA"
+        "FRA",
+        "PRT"
       ]
     },
     {
@@ -1802,10 +1879,20 @@
       "income": 35,
       "army": 180,
       "neighbors": [
+        "KAZ",
         "RUS",
+        "LAO",
+        "MMR",
+        "VNM",
+        "PRK",
+        "MNG",
         "IND",
+        "BTN",
+        "NPL",
         "PAK",
-        "AFG"
+        "AFG",
+        "TJK",
+        "KGZ"
       ]
     },
     {
@@ -2034,7 +2121,13 @@
       "income": 22,
       "army": 85,
       "neighbors": [
-        "IRQ"
+        "JOR",
+        "ARE",
+        "QAT",
+        "KWT",
+        "IRQ",
+        "OMN",
+        "YEM"
       ]
     },
     {
@@ -2078,7 +2171,11 @@
       "capital": "قاهره",
       "income": 17,
       "army": 90,
-      "neighbors": []
+      "neighbors": [
+        "SDN",
+        "ISR",
+        "LBY"
+      ]
     },
     {
       "id": "LBY",
