@@ -4,14 +4,14 @@ class_name WorldMap
 signal country_selected(country_id: String)
 
 const MAP_FILE := "res://data/world_map.json"
-const LAND := Color("#536b62")
-const BORDER := Color("#17251f")
-const OWN := Color("#3d9b68")
-const ENEMY := Color("#b75c55")
-const SELECTED := Color("#f2c65d")
-const OCEAN := Color("#263f55")
-const GRID := Color("#34536a")
-const PIXEL_STEP := 2.0
+const LAND := Color("#70945a")
+const BORDER := Color("#293a2b")
+const OWN := Color("#66bd58")
+const ENEMY := Color("#d65b4d")
+const SELECTED := Color("#f5d36a")
+const OCEAN := Color("#315d73")
+const GRID := Color("#3d6a79")
+const PIXEL_STEP := 4.0
 
 var features: Array = []
 var owners: Dictionary = {}
@@ -147,8 +147,8 @@ func _draw() -> void:
 			xs.sort()
 			if xs.size() > 1 and xs[xs.size() - 1] - xs[0] > size.x * 0.75:
 				continue
-			draw_colored_polygon(points, fill)
-			draw_polyline(points, BORDER, 1.5, false)
+			draw_colored_polygon(points, fill, PackedVector2Array(), null, true, false)
+			draw_polyline(points, BORDER, 2.0, false)
 	_draw_country_labels()
 	_draw_building_markers()
 	_draw_battles()
