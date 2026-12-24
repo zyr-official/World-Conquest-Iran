@@ -6,7 +6,7 @@
       "id": "FJI",
       "name": "فیجی",
       "continent": "اقیانوسیه",
-      "capital": "—",
+      "capital": "سووا",
       "income": 5,
       "army": 35,
       "neighbors": []
@@ -15,7 +15,7 @@
       "id": "TZA",
       "name": "تانزانیا",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "دودوما",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -33,7 +33,7 @@
       "id": "SAH",
       "name": "صحرای غربی",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "بئر لحلو",
       "income": 5,
       "army": 35,
       "neighbors": [
@@ -45,7 +45,7 @@
     {
       "id": "CAN",
       "name": "کانادا",
-      "continent": "North America",
+      "continent": "آمریکای شمالی",
       "capital": "اتاوا",
       "income": 25,
       "army": 80,
@@ -56,7 +56,7 @@
     {
       "id": "USA",
       "name": "آمریکا",
-      "continent": "North America",
+      "continent": "آمریکای شمالی",
       "capital": "واشینگتن",
       "income": 40,
       "army": 200,
@@ -69,7 +69,7 @@
       "id": "KAZ",
       "name": "قزاقستان",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "نورسلطان",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -84,7 +84,7 @@
       "id": "UZB",
       "name": "ازبکستان",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "تاشکند",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -99,7 +99,7 @@
       "id": "PNG",
       "name": "پاپوآ گینه نو",
       "continent": "اقیانوسیه",
-      "capital": "—",
+      "capital": "پورت مورسبی",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -110,7 +110,7 @@
       "id": "IDN",
       "name": "اندونزی",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "جاکارتا",
       "income": 14,
       "army": 90,
       "neighbors": [
@@ -122,7 +122,7 @@
     {
       "id": "ARG",
       "name": "آرژانتین",
-      "continent": "South America",
+      "continent": "آمریکای جنوبی",
       "capital": "بوئنوس‌آیرس",
       "income": 16,
       "army": 65,
@@ -134,7 +134,7 @@
       "id": "CHL",
       "name": "شیلی",
       "continent": "آمریکای جنوبی",
-      "capital": "—",
+      "capital": "والپارایزو",
       "income": 4,
       "army": 20,
       "neighbors": [
@@ -147,7 +147,7 @@
       "id": "COD",
       "name": "جمهوری دموکراتیک کنگو",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "کینشاسا",
       "income": 3,
       "army": 29,
       "neighbors": [
@@ -166,7 +166,7 @@
       "id": "SOM",
       "name": "سومالی",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "موگادیشو",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -179,7 +179,7 @@
       "id": "KEN",
       "name": "کنیا",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "نایروبی",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -194,7 +194,7 @@
       "id": "SDN",
       "name": "سودان",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "خارطوم",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -211,7 +211,7 @@
       "id": "TCD",
       "name": "چاد",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "انجامنا",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -226,7 +226,7 @@
       "id": "HTI",
       "name": "هائیتی",
       "continent": "آمریکای شمالی",
-      "capital": "—",
+      "capital": "پورتو پرنس",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -237,7 +237,7 @@
       "id": "DOM",
       "name": "جمهوری دومینیکن",
       "continent": "آمریکای شمالی",
-      "capital": "—",
+      "capital": "سانتو دومینگو",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -247,7 +247,7 @@
     {
       "id": "RUS",
       "name": "روسیه",
-      "continent": "Europe",
+      "continent": "اروپا",
       "capital": "مسکو",
       "income": 32,
       "army": 175,
@@ -260,7 +260,7 @@
       "id": "BHS",
       "name": "باهاما",
       "continent": "آمریکای شمالی",
-      "capital": "—",
+      "capital": "ناسائو",
       "income": 5,
       "army": 35,
       "neighbors": []
@@ -278,7 +278,7 @@
       "id": "NOR",
       "name": "نروژ",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "اسلو",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -309,7 +309,7 @@
       "id": "TLS",
       "name": "تیمور شرقی",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "دیلی",
       "income": 5,
       "army": 35,
       "neighbors": [
@@ -319,7 +319,7 @@
     {
       "id": "ZAF",
       "name": "آفریقای جنوبی",
-      "continent": "Africa",
+      "continent": "آفریقا",
       "capital": "پرتوریا",
       "income": 15,
       "army": 60,
@@ -329,7 +329,7 @@
       "id": "LSO",
       "name": "لسوتو",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "ماسرو",
       "income": 5,
       "army": 20,
       "neighbors": []
@@ -337,7 +337,7 @@
     {
       "id": "MEX",
       "name": "مکزیک",
-      "continent": "North America",
+      "continent": "آمریکای شمالی",
       "capital": "مکزیکوسیتی",
       "income": 18,
       "army": 75,
@@ -349,7 +349,7 @@
       "id": "URY",
       "name": "اروگوئه",
       "continent": "آمریکای جنوبی",
-      "capital": "—",
+      "capital": "مونتهویدئو",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -360,7 +360,7 @@
     {
       "id": "BRA",
       "name": "برزیل",
-      "continent": "South America",
+      "continent": "آمریکای جنوبی",
       "capital": "برازیلیا",
       "income": 22,
       "army": 100,
@@ -373,7 +373,7 @@
       "id": "BOL",
       "name": "بولیوی",
       "continent": "آمریکای جنوبی",
-      "capital": "—",
+      "capital": "سوکره",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -388,7 +388,7 @@
       "id": "PER",
       "name": "پرو",
       "continent": "آمریکای جنوبی",
-      "capital": "—",
+      "capital": "لیما",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -403,7 +403,7 @@
       "id": "COL",
       "name": "کلمبیا",
       "continent": "آمریکای جنوبی",
-      "capital": "—",
+      "capital": "بوگوتا",
       "income": 4,
       "army": 20,
       "neighbors": [
@@ -418,7 +418,7 @@
       "id": "PAN",
       "name": "پاناما",
       "continent": "آمریکای شمالی",
-      "capital": "—",
+      "capital": "پاناماسیتی",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -430,7 +430,7 @@
       "id": "CRI",
       "name": "کاستاریکا",
       "continent": "آمریکای شمالی",
-      "capital": "—",
+      "capital": "سان خوزه",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -442,7 +442,7 @@
       "id": "NIC",
       "name": "نیکاراگوئه",
       "continent": "آمریکای شمالی",
-      "capital": "—",
+      "capital": "ماناگوآ",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -454,7 +454,7 @@
       "id": "HND",
       "name": "هندوراس",
       "continent": "آمریکای شمالی",
-      "capital": "—",
+      "capital": "تگوسیگالپا",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -467,7 +467,7 @@
       "id": "SLV",
       "name": "السالوادور",
       "continent": "آمریکای شمالی",
-      "capital": "—",
+      "capital": "سان سالوادور",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -479,7 +479,7 @@
       "id": "GTM",
       "name": "گواتمالا",
       "continent": "آمریکای شمالی",
-      "capital": "—",
+      "capital": "گواتمالاسیتی",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -493,7 +493,7 @@
       "id": "BLZ",
       "name": "بلیز",
       "continent": "آمریکای شمالی",
-      "capital": "—",
+      "capital": "بلموپان",
       "income": 5,
       "army": 35,
       "neighbors": [
@@ -505,7 +505,7 @@
       "id": "VEN",
       "name": "ونزوئلا",
       "continent": "آمریکای جنوبی",
-      "capital": "—",
+      "capital": "کاراکاس",
       "income": 6,
       "army": 20,
       "neighbors": [
@@ -518,7 +518,7 @@
       "id": "GUY",
       "name": "گویان",
       "continent": "آمریکای جنوبی",
-      "capital": "—",
+      "capital": "جورج تاون",
       "income": 5,
       "army": 35,
       "neighbors": [
@@ -531,7 +531,7 @@
       "id": "SUR",
       "name": "سورینام",
       "continent": "آمریکای جنوبی",
-      "capital": "—",
+      "capital": "پاراماریبو",
       "income": 5,
       "army": 35,
       "neighbors": [
@@ -543,7 +543,7 @@
     {
       "id": "FRA",
       "name": "فرانسه",
-      "continent": "Europe",
+      "continent": "اروپا",
       "capital": "پاریس",
       "income": 27,
       "army": 105,
@@ -557,7 +557,7 @@
       "id": "ECU",
       "name": "اکوادور",
       "continent": "آمریکای جنوبی",
-      "capital": "—",
+      "capital": "کیتو",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -578,7 +578,7 @@
       "id": "JAM",
       "name": "جامائیکا",
       "continent": "آمریکای شمالی",
-      "capital": "—",
+      "capital": "کینگستون",
       "income": 5,
       "army": 20,
       "neighbors": []
@@ -587,7 +587,7 @@
       "id": "CUB",
       "name": "کوبا",
       "continent": "آمریکای شمالی",
-      "capital": "—",
+      "capital": "هاوانا",
       "income": 3,
       "army": 20,
       "neighbors": []
@@ -596,7 +596,7 @@
       "id": "ZWE",
       "name": "زیمبابوه",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "هراره",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -610,7 +610,7 @@
       "id": "BWA",
       "name": "بوتسوانا",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "گابورون",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -624,7 +624,7 @@
       "id": "NAM",
       "name": "نامیبیا",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "ویندهوک",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -638,7 +638,7 @@
       "id": "SEN",
       "name": "سنگال",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "داکار",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -653,7 +653,7 @@
       "id": "MLI",
       "name": "مالی",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "باماکو",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -670,7 +670,7 @@
       "id": "MRT",
       "name": "موریتانی",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "نوآکشوت",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -684,7 +684,7 @@
       "id": "BEN",
       "name": "بنین",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "پورتو نووو",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -698,7 +698,7 @@
       "id": "NER",
       "name": "نیجر",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "نیامی",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -715,7 +715,7 @@
     {
       "id": "NGA",
       "name": "نیجریه",
-      "continent": "Africa",
+      "continent": "آفریقا",
       "capital": "آبوجا",
       "income": 14,
       "army": 70,
@@ -725,7 +725,7 @@
       "id": "CMR",
       "name": "کامرون",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "یائونده",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -742,7 +742,7 @@
       "id": "TGO",
       "name": "توگو",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "لومه",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -755,7 +755,7 @@
       "id": "GHA",
       "name": "غنا",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "آکرا",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -768,7 +768,7 @@
       "id": "CIV",
       "name": "ساحل عاج",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "یاموسوکرو",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -783,7 +783,7 @@
       "id": "GIN",
       "name": "گینه",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "کوناکری",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -799,7 +799,7 @@
       "id": "GNB",
       "name": "گینه بیسائو",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "بیسائو",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -811,7 +811,7 @@
       "id": "LBR",
       "name": "لیبریا",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "مونروویا",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -824,7 +824,7 @@
       "id": "SLE",
       "name": "سیرالئون",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "فریتاون",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -836,7 +836,7 @@
       "id": "BFA",
       "name": "بورکینافاسو",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "اوآگادوگو",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -852,7 +852,7 @@
       "id": "CAF",
       "name": "جمهوری آفریقای مرکزی",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "بانگوئی",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -868,7 +868,7 @@
       "id": "COG",
       "name": "جمهوری کنگو",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "برازاویل",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -883,7 +883,7 @@
       "id": "GAB",
       "name": "گابن",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "لیبرویل",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -896,7 +896,7 @@
       "id": "GNQ",
       "name": "گینه استوایی",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "مالابو",
       "income": 5,
       "army": 35,
       "neighbors": [
@@ -908,7 +908,7 @@
       "id": "ZMB",
       "name": "زامبیا",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "لوساکا",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -926,7 +926,7 @@
       "id": "MWI",
       "name": "مالاوی",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "لیلونگوه",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -939,7 +939,7 @@
       "id": "MOZ",
       "name": "موزامبیک",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "ماپوتو",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -955,7 +955,7 @@
       "id": "SWZ",
       "name": "اسواتینی",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "لوبامبا",
       "income": 5,
       "army": 35,
       "neighbors": [
@@ -967,7 +967,7 @@
       "id": "AGO",
       "name": "آنگولا",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "لوآندا",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -981,7 +981,7 @@
       "id": "BDI",
       "name": "بوروندی",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "بوجومبورا",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1009,7 +1009,7 @@
       "id": "LBN",
       "name": "لبنان",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "بیروت",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1021,7 +1021,7 @@
       "id": "MDG",
       "name": "ماداگاسکار",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "آنتاناناریوو",
       "income": 3,
       "army": 20,
       "neighbors": []
@@ -1042,7 +1042,7 @@
       "id": "GMB",
       "name": "گامبیا",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "بانجول",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -1053,7 +1053,7 @@
       "id": "TUN",
       "name": "تونس",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "تونس",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1065,7 +1065,7 @@
       "id": "DZA",
       "name": "الجزایر",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "الجزیره",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1082,7 +1082,7 @@
       "id": "JOR",
       "name": "اردن",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "امان",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1097,7 +1097,7 @@
       "id": "ARE",
       "name": "امارات متحده عربی",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "ابوظبی",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -1109,7 +1109,7 @@
       "id": "QAT",
       "name": "قطر",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "دوحه",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1120,7 +1120,7 @@
       "id": "KWT",
       "name": "کویت",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "کویتشهر",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1131,7 +1131,7 @@
     {
       "id": "IRQ",
       "name": "عراق",
-      "continent": "Asia",
+      "continent": "آسیا",
       "capital": "بغداد",
       "income": 13,
       "army": 70,
@@ -1146,7 +1146,7 @@
       "id": "OMN",
       "name": "عمان",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "مسقط",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1159,7 +1159,7 @@
       "id": "VUT",
       "name": "وانواتو",
       "continent": "اقیانوسیه",
-      "capital": "—",
+      "capital": "پورت ویلا",
       "income": 5,
       "army": 35,
       "neighbors": []
@@ -1168,7 +1168,7 @@
       "id": "KHM",
       "name": "کامبوج",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "پنومپن",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1181,7 +1181,7 @@
       "id": "THA",
       "name": "تایلند",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "بانکوک",
       "income": 7,
       "army": 23,
       "neighbors": [
@@ -1195,7 +1195,7 @@
       "id": "LAO",
       "name": "لائوس",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "وینتیان",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -1210,7 +1210,7 @@
       "id": "MMR",
       "name": "میانمار",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "نایپیداو",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1225,7 +1225,7 @@
       "id": "VNM",
       "name": "ویتنام",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "هانوی",
       "income": 3,
       "army": 32,
       "neighbors": [
@@ -1238,7 +1238,7 @@
       "id": "PRK",
       "name": "کره شمالی",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "پیونگیانگ",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1251,7 +1251,7 @@
       "id": "KOR",
       "name": "کره جنوبی",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "سئول",
       "income": 21,
       "army": 20,
       "neighbors": [
@@ -1262,7 +1262,7 @@
       "id": "MNG",
       "name": "مغولستان",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "اولانباتور",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -1273,7 +1273,7 @@
     {
       "id": "IND",
       "name": "هند",
-      "continent": "Asia",
+      "continent": "آسیا",
       "capital": "دهلی نو",
       "income": 30,
       "army": 160,
@@ -1286,7 +1286,7 @@
       "id": "BGD",
       "name": "بنگلادش",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "داکا",
       "income": 4,
       "army": 54,
       "neighbors": [
@@ -1298,7 +1298,7 @@
       "id": "BTN",
       "name": "بوتان",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "تیمفو",
       "income": 5,
       "army": 35,
       "neighbors": [
@@ -1310,7 +1310,7 @@
       "id": "NPL",
       "name": "نپال",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "کاتماندو",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1321,7 +1321,7 @@
     {
       "id": "PAK",
       "name": "پاکستان",
-      "continent": "Asia",
+      "continent": "آسیا",
       "capital": "اسلام‌آباد",
       "income": 16,
       "army": 95,
@@ -1335,7 +1335,7 @@
     {
       "id": "AFG",
       "name": "افغانستان",
-      "continent": "Asia",
+      "continent": "آسیا",
       "capital": "کابل",
       "income": 8,
       "army": 45,
@@ -1349,7 +1349,7 @@
       "id": "TJK",
       "name": "تاجیکستان",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "دوشنبه",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1363,7 +1363,7 @@
       "id": "KGZ",
       "name": "قرقیزستان",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "بیشکک",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -1377,7 +1377,7 @@
       "id": "TKM",
       "name": "ترکمنستان",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "عشقآباد",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1390,7 +1390,7 @@
     {
       "id": "IRN",
       "name": "ایران",
-      "continent": "Asia",
+      "continent": "آسیا",
       "capital": "تهران",
       "income": 24,
       "army": 120,
@@ -1404,7 +1404,7 @@
     {
       "id": "SYR",
       "name": "سوریه",
-      "continent": "Asia",
+      "continent": "آسیا",
       "capital": "دمشق",
       "income": 7,
       "army": 40,
@@ -1417,7 +1417,7 @@
       "id": "ARM",
       "name": "ارمنستان",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "ایروان",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -1431,7 +1431,7 @@
       "id": "SWE",
       "name": "سوئد",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "استکهلم",
       "income": 7,
       "army": 20,
       "neighbors": [
@@ -1443,7 +1443,7 @@
       "id": "BLR",
       "name": "بلاروس",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "مینسک",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1457,7 +1457,7 @@
     {
       "id": "UKR",
       "name": "اوکراین",
-      "continent": "Europe",
+      "continent": "اروپا",
       "capital": "کی‌یف",
       "income": 14,
       "army": 90,
@@ -1469,7 +1469,7 @@
       "id": "POL",
       "name": "لهستان",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "ورشو",
       "income": 7,
       "army": 20,
       "neighbors": [
@@ -1486,7 +1486,7 @@
       "id": "AUT",
       "name": "اتریش",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "وین",
       "income": 6,
       "army": 20,
       "neighbors": [
@@ -1503,7 +1503,7 @@
       "id": "HUN",
       "name": "مجارستان",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "بوداپست",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1520,7 +1520,7 @@
       "id": "MDA",
       "name": "مولداوی",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "کیشیناو",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -1532,7 +1532,7 @@
       "id": "ROU",
       "name": "رومانی",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "بخارست",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1547,7 +1547,7 @@
       "id": "LTU",
       "name": "لیتوانی",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "ویلنیوس",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1561,7 +1561,7 @@
       "id": "LVA",
       "name": "لتونی",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "ریگا",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -1575,7 +1575,7 @@
       "id": "EST",
       "name": "استونی",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "تالین",
       "income": 5,
       "army": 35,
       "neighbors": [
@@ -1586,7 +1586,7 @@
     {
       "id": "DEU",
       "name": "آلمان",
-      "continent": "Europe",
+      "continent": "اروپا",
       "capital": "برلین",
       "income": 28,
       "army": 110,
@@ -1598,7 +1598,7 @@
       "id": "BGR",
       "name": "بلغارستان",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "صوفیه",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1612,7 +1612,7 @@
     {
       "id": "GRC",
       "name": "یونان",
-      "continent": "Europe",
+      "continent": "اروپا",
       "capital": "آتن",
       "income": 12,
       "army": 65,
@@ -1623,7 +1623,7 @@
     {
       "id": "TUR",
       "name": "ترکیه",
-      "continent": "Asia",
+      "continent": "آسیا",
       "capital": "آنکارا",
       "income": 18,
       "army": 100,
@@ -1638,7 +1638,7 @@
       "id": "ALB",
       "name": "آلبانی",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "تیرانا",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -1652,7 +1652,7 @@
       "id": "HRV",
       "name": "کرواسی",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "زاگرب",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1667,7 +1667,7 @@
       "id": "CHE",
       "name": "سوئیس",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "برن",
       "income": 9,
       "army": 20,
       "neighbors": [
@@ -1681,7 +1681,7 @@
       "id": "LUX",
       "name": "لوکزامبورگ",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "لوکزامبورگ",
       "income": 3,
       "army": 35,
       "neighbors": [
@@ -1694,7 +1694,7 @@
       "id": "BEL",
       "name": "بلژیک",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "شهر بروکسل",
       "income": 7,
       "army": 20,
       "neighbors": [
@@ -1708,7 +1708,7 @@
       "id": "NLD",
       "name": "هلند",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "لاهه",
       "income": 11,
       "army": 20,
       "neighbors": [
@@ -1720,7 +1720,7 @@
       "id": "PRT",
       "name": "پرتغال",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "لیسبون",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1730,7 +1730,7 @@
     {
       "id": "ESP",
       "name": "اسپانیا",
-      "continent": "Europe",
+      "continent": "اروپا",
       "capital": "مادرید",
       "income": 20,
       "army": 80,
@@ -1742,7 +1742,7 @@
       "id": "IRL",
       "name": "ایرلند",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "دوبلین",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -1762,7 +1762,7 @@
       "id": "SLB",
       "name": "جزایر سلیمان",
       "continent": "اقیانوسیه",
-      "capital": "—",
+      "capital": "هونیارا",
       "income": 5,
       "army": 35,
       "neighbors": []
@@ -1771,7 +1771,7 @@
       "id": "NZL",
       "name": "نیوزیلند",
       "continent": "اقیانوسیه",
-      "capital": "—",
+      "capital": "ولینگتون",
       "income": 3,
       "army": 20,
       "neighbors": []
@@ -1779,7 +1779,7 @@
     {
       "id": "AUS",
       "name": "استرالیا",
-      "continent": "Oceania",
+      "continent": "اقیانوسیه",
       "capital": "کانبرا",
       "income": 23,
       "army": 70,
@@ -1789,7 +1789,7 @@
       "id": "LKA",
       "name": "سریلانکا",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "سری جایاواردنپورا کوته",
       "income": 3,
       "army": 20,
       "neighbors": []
@@ -1797,7 +1797,7 @@
     {
       "id": "CHN",
       "name": "چین",
-      "continent": "Asia",
+      "continent": "آسیا",
       "capital": "پکن",
       "income": 35,
       "army": 180,
@@ -1812,7 +1812,7 @@
       "id": "TWN",
       "name": "تایوان",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "تایپه",
       "income": 14,
       "army": 20,
       "neighbors": []
@@ -1821,7 +1821,7 @@
       "id": "ITA",
       "name": "ایتالیا",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "رم",
       "income": 25,
       "army": 20,
       "neighbors": [
@@ -1835,7 +1835,7 @@
       "id": "DNK",
       "name": "دانمارک",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "کپنهاگ",
       "income": 4,
       "army": 20,
       "neighbors": [
@@ -1846,7 +1846,7 @@
       "id": "GBR",
       "name": "بریتانیا",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "لندن",
       "income": 35,
       "army": 22,
       "neighbors": [
@@ -1857,7 +1857,7 @@
       "id": "ISL",
       "name": "ایسلند",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "ریکیاویک",
       "income": 5,
       "army": 35,
       "neighbors": []
@@ -1866,7 +1866,7 @@
       "id": "AZE",
       "name": "جمهوری آذربایجان",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "باکو",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1880,7 +1880,7 @@
       "id": "GEO",
       "name": "گرجستان",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "تفلیس",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -1894,7 +1894,7 @@
       "id": "PHL",
       "name": "فیلیپین",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "باگیو",
       "income": 5,
       "army": 36,
       "neighbors": []
@@ -1903,7 +1903,7 @@
       "id": "MYS",
       "name": "مالزی",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "پوتراجایا",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -1916,7 +1916,7 @@
       "id": "BRN",
       "name": "برونئی",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "بندر سری بگاوان",
       "income": 5,
       "army": 35,
       "neighbors": [
@@ -1927,7 +1927,7 @@
       "id": "SVN",
       "name": "اسلوونی",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "لیوبلیانا",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1941,7 +1941,7 @@
       "id": "FIN",
       "name": "فنلاند",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "هلسینکی",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1954,7 +1954,7 @@
       "id": "SVK",
       "name": "اسلواکی",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "براتیسلاوا",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1969,7 +1969,7 @@
       "id": "CZE",
       "name": "جمهوری چک",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "پراگ",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -1983,7 +1983,7 @@
       "id": "ERI",
       "name": "اریتره",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "اسمره",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -1996,7 +1996,7 @@
       "id": "JPN",
       "name": "ژاپن",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "کیوتو",
       "income": 45,
       "army": 42,
       "neighbors": []
@@ -2005,7 +2005,7 @@
       "id": "PRY",
       "name": "پاراگوئه",
       "continent": "آمریکای جنوبی",
-      "capital": "—",
+      "capital": "آسونسیون",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -2018,7 +2018,7 @@
       "id": "YEM",
       "name": "یمن",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "صنعا",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -2029,7 +2029,7 @@
     {
       "id": "SAU",
       "name": "عربستان",
-      "continent": "Asia",
+      "continent": "آسیا",
       "capital": "ریاض",
       "income": 22,
       "army": 85,
@@ -2052,7 +2052,7 @@
       "id": "CYP",
       "name": "قبرس",
       "continent": "آسیا",
-      "capital": "—",
+      "capital": "نیکوزیا",
       "income": 5,
       "army": 35,
       "neighbors": [
@@ -2063,7 +2063,7 @@
       "id": "MAR",
       "name": "مراکش",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "العیون",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -2074,7 +2074,7 @@
     {
       "id": "EGY",
       "name": "مصر",
-      "continent": "Africa",
+      "continent": "آفریقا",
       "capital": "قاهره",
       "income": 17,
       "army": 90,
@@ -2084,7 +2084,7 @@
       "id": "LBY",
       "name": "لیبی",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "طرابلس",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -2100,7 +2100,7 @@
       "id": "ETH",
       "name": "اتیوپی",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "آدیس آبابا",
       "income": 3,
       "army": 37,
       "neighbors": [
@@ -2117,7 +2117,7 @@
       "id": "DJI",
       "name": "جیبوتی",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "جیبوتی",
       "income": 5,
       "army": 35,
       "neighbors": [
@@ -2130,7 +2130,7 @@
       "id": "SOL",
       "name": "سومالیلند",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "هرجیسا",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -2143,7 +2143,7 @@
       "id": "UGA",
       "name": "اوگاندا",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "کامپالا",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -2158,7 +2158,7 @@
       "id": "RWA",
       "name": "رواندا",
       "continent": "آفریقا",
-      "capital": "—",
+      "capital": "کیگالی",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -2172,7 +2172,7 @@
       "id": "BIH",
       "name": "بوسنی و هرزگوین",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "سارایوو",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -2185,7 +2185,7 @@
       "id": "MKD",
       "name": "مقدونیه شمالی",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "اسکوپیه",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -2200,7 +2200,7 @@
       "id": "SRB",
       "name": "صربستان",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "بلگراد",
       "income": 3,
       "army": 20,
       "neighbors": [
@@ -2218,7 +2218,7 @@
       "id": "MNE",
       "name": "مونتهنگرو",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "پودگوریتسا",
       "income": 5,
       "army": 35,
       "neighbors": [
@@ -2233,7 +2233,7 @@
       "id": "KOS",
       "name": "کوزووو",
       "continent": "اروپا",
-      "capital": "—",
+      "capital": "پریشتینا",
       "income": 5,
       "army": 20,
       "neighbors": [
@@ -2247,7 +2247,7 @@
       "id": "TTO",
       "name": "ترینیداد و توباگو",
       "continent": "آمریکای شمالی",
-      "capital": "—",
+      "capital": "پرت آو اسپاین",
       "income": 5,
       "army": 35,
       "neighbors": []
