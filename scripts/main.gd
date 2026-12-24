@@ -374,26 +374,32 @@ func _build_ui() -> void:
 	tabs.add_child(construction_tabs)
 
 	var economy_buildings := GridContainer.new()
-	economy_buildings.name = "اقتصادی"
-	economy_buildings.columns = 2
+	economy_buildings.name = "Empire Economy"
+	economy_buildings.columns = 4
+	economy_buildings.add_theme_constant_override("h_separation", 4)
+	economy_buildings.add_theme_constant_override("v_separation", 4)
 	construction_tabs.add_child(economy_buildings)
 	for key in ["farm", "factory", "market", "lab", "city"]:
 		_add_building_card(economy_buildings, key)
 
 	var navy_buildings := GridContainer.new()
-	navy_buildings.name = "دریایی"
-	navy_buildings.columns = 2
+	navy_buildings.name = "Navy"
+	navy_buildings.columns = 3
+	navy_buildings.add_theme_constant_override("h_separation", 4)
+	navy_buildings.add_theme_constant_override("v_separation", 4)
 	construction_tabs.add_child(navy_buildings)
 	_add_building_card(navy_buildings, "port")
 	_add_building_card(navy_buildings, "shipyard")
-	_add_action(navy_buildings, "⚓ ناو جنگی | ۳۰۰🪙", func() -> void: _build_naval_unit("warship"))
-	_add_action(navy_buildings, "🚢 ناو ترابری | ۲۵۰🪙", func() -> void: _build_naval_unit("transport"))
+	_add_naval_card(navy_buildings, "warship", "ناو جنگی", 300)
+	_add_naval_card(navy_buildings, "transport", "ناو ترابری", 250)
 	_add_action(navy_buildings, "وضعیت ناوگان", _show_navy)
 	_add_action(navy_buildings, "تهاجم دریایی", _naval_invasion)
 
 	var military_buildings := GridContainer.new()
-	military_buildings.name = "نظامی"
-	military_buildings.columns = 2
+	military_buildings.name = "Military"
+	military_buildings.columns = 4
+	military_buildings.add_theme_constant_override("h_separation", 4)
+	military_buildings.add_theme_constant_override("v_separation", 4)
 	construction_tabs.add_child(military_buildings)
 	for key in ["barracks", "army_base", "fortress", "missile_silo", "air_defense", "radar", "artillery_depot"]:
 		_add_building_card(military_buildings, key)
@@ -409,7 +415,7 @@ func _build_ui() -> void:
 	_add_action(arsenal_tab, "گزارش زرادخانه", _show_arsenal)
 
 	var events_tab := GridContainer.new()
-	events_tab.name = "رویدادها"
+	events_tab.name = "Events"
 	events_tab.columns = 2
 	tabs.add_child(events_tab)
 	_add_action(events_tab, "گزارش رویدادها", _show_events)
@@ -417,7 +423,7 @@ func _build_ui() -> void:
 	_add_action(events_tab, "عقب‌نشینی از نبرد", _retreat_selected_battle)
 
 	var research_tab := GridContainer.new()
-	research_tab.name = "تحقیق"
+	research_tab.name = "Research"
 	research_tab.columns = 2
 	tabs.add_child(research_tab)
 	_add_action(research_tab, "ارتقای فناوری\n۵۰ امتیاز", _upgrade_technology)
@@ -430,7 +436,7 @@ func _build_ui() -> void:
 	_add_action(research_tab, "گزارش تحقیق", _show_research)
 
 	var strikes_tab := GridContainer.new()
-	strikes_tab.name = "حملات ویژه"
+	strikes_tab.name = "Strikes"
 	strikes_tab.columns = 2
 	tabs.add_child(strikes_tab)
 	_add_action(strikes_tab, "حمله موشکی\n۲۵۰🪙", _launch_strike)
@@ -713,15 +719,16 @@ func _add_building_card(parent: Control, building_key: String) -> void:
 	var level := int(selected.get(building_key + "_level", 0)) if not selected.is_empty() else 0
 	var base_cost := int(BUILDING_COSTS.get(building_key, 999999))
 	var next_cost := base_cost * (level + 1)
-	var icon := str(BUILDING_ICONS.get(building_key, "🏗️"))
-	var caption := "%s %s\nسطح %d → %d\n%d طلا" % [icon, str(BUILDING_NAMES.get(building_key, building_key)), level, mini(5, level + 1), next_cost]
 	var button := Button.new()
-	button.text = caption.replace("🌾 ", "").replace("🏭 ", "").replace("💰 ", "").replace("🧪 ", "").replace("🏙️ ", "").replace("⚓ ", "").replace("🚢 ", "").replace("🪖 ", "").replace("🎖️ ", "").replace("🏰 ", "").replace("🚀 ", "").replace("🛡️ ", "").replace("📡 ", "").replace("💣 ", "")
+	button.text = "%s\n%d%s" % [str(BUILDING_NAMES.get(building_key, building_key)), next_cost, " MAX" if level >= 5 else " G"]
 	button.icon = PIXEL_ART.building_icon(building_key)
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.custom_minimum_size = Vector2(0, 78)
+	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	button.icon_max_width = 38
+	button.custom_minimum_size = Vector2(68, 88)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 11)
+	button.add_theme_font_size_override("font_size", 9)
+	button.tooltip_text = "%s | سطح %d از ۵ | هزینه ارتقا: %d طلا" % [str(BUILDING_NAMES.get(building_key, building_key)), level, next_cost]
 	button.add_theme_color_override("font_color", TEXT)
 	button.add_theme_stylebox_override("normal", _pixel_style(Color("#38251b")))
 	button.add_theme_stylebox_override("hover", _pixel_style(Color("#62442b")))
@@ -729,6 +736,23 @@ func _add_building_card(parent: Control, building_key: String) -> void:
 	button.pressed.connect(func() -> void: _begin_building(building_key))
 	parent.add_child(button)
 	building_card_buttons[building_key] = button
+
+func _add_naval_card(parent: Control, unit_type: String, title: String, cost: int) -> void:
+	var button := Button.new()
+	button.text = "%s\n%d G" % [title, cost]
+	button.icon = PIXEL_ART.naval_icon(unit_type)
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	button.icon_max_width = 38
+	button.custom_minimum_size = Vector2(68, 88)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size", 9)
+	button.add_theme_color_override("font_color", Color("#f4df9a"))
+	button.add_theme_stylebox_override("normal", _pixel_style(Color("#241e1a")))
+	button.add_theme_stylebox_override("hover", _pixel_style(Color("#55402b")))
+	button.add_theme_stylebox_override("pressed", _pixel_style(Color("#9a7134")))
+	button.pressed.connect(func() -> void: _build_naval_unit(unit_type))
+	parent.add_child(button)
 
 func _build_naval_unit(unit_type: String) -> void:
 	var country := _country(selected_id)
@@ -1657,7 +1681,8 @@ func _refresh() -> void:
 		var current_level := int(selected_building_country.get(str(building_key) + "_level", 0)) if not selected_building_country.is_empty() else 0
 		var next_cost := int(BUILDING_COSTS.get(building_key, 999999)) * (current_level + 1)
 		var card: Button = building_card_buttons[building_key]
-		card.text = "%s\nسطح %d → %d\n%d طلا" % [str(BUILDING_NAMES.get(building_key, building_key)), current_level, mini(5, current_level + 1), next_cost]
+		card.text = "%s\n%d%s" % [str(BUILDING_NAMES.get(building_key, building_key)), next_cost, " MAX" if current_level >= 5 else " G"]
+		card.tooltip_text = "%s | سطح %d از ۵ | هزینه ارتقا: %d طلا" % [str(BUILDING_NAMES.get(building_key, building_key)), current_level, next_cost]
 		card.disabled = current_level >= 5
 	gold_label.text = "▣ %s" % _compact_number(gold)
 	manpower_label.text = "♟ %s" % _compact_number(manpower)
