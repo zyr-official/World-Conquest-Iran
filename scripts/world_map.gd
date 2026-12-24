@@ -160,7 +160,7 @@ func _draw() -> void:
 
 func _draw_building_markers() -> void:
 	var font := ThemeDB.fallback_font
-	var building_keys := ["farm", "factory", "market", "lab", "city", "port", "shipyard", "barracks", "fortress", "missile", "air_defense", "radar", "artillery_depot"]
+	var building_keys := ["farm", "factory", "market", "lab", "city", "port", "shipyard", "barracks", "fortress", "missile_silo", "air_defense", "radar", "artillery_depot"]
 	for country_id in country_details.keys():
 		if int(owners.get(country_id, 1)) != 0:
 			continue
@@ -239,6 +239,14 @@ func _draw_country_labels() -> void:
 		if not symbols.is_empty():
 			draw_string(font, Vector2(center.x - 4, center.y + 12), symbols, HORIZONTAL_ALIGNMENT_CENTER, -1, 8, Color("#ffd36e"))
 
+func _draw_pixel_route(start: Vector2, finish: Vector2, color: Color) -> void:
+	var distance := start.distance_to(finish)
+	var steps := maxi(1, int(distance / 7.0))
+	for i in range(steps + 1):
+		var point := start.lerp(finish, float(i) / float(steps))
+		var snapped := Vector2(round(point.x / 4.0) * 4.0, round(point.y / 4.0) * 4.0)
+		draw_rect(Rect2(snapped - Vector2(2, 2), Vector2(4, 4)), color)
+
 func _draw_battles() -> void:
 	for battle in active_battles:
 		var start := _country_center(str(battle.get("source", "")))
@@ -247,11 +255,12 @@ func _draw_battles() -> void:
 			continue
 		var attacker_owner := int(battle.get("attacker_owner", 0))
 		var route_color := Color("#f5d36b") if attacker_owner == 0 else Color("#ed806e")
-		draw_line(start, finish, route_color, 3.0, true)
+		_draw_pixel_route(start, finish, route_color)
 		var progress := clampf(float(battle.get("elapsed", 0.0)) / maxf(0.1, float(battle.get("duration", 9.0))), 0.0, 1.0)
 		var marker := start.lerp(finish, progress)
-		draw_circle(marker, 5.0, Color("#fff0a6"))
-		draw_circle(marker, 2.0, route_color)
+		var snapped_marker := Vector2(round(marker.x / 4.0) * 4.0, round(marker.y / 4.0) * 4.0)
+		draw_rect(Rect2(snapped_marker - Vector2(4, 4), Vector2(8, 8)), Color("#fff0a6"))
+		draw_rect(Rect2(snapped_marker - Vector2(2, 2), Vector2(4, 4)), route_color)
 
 func _draw_legend() -> void:
 	var y := size.y - 15.0
