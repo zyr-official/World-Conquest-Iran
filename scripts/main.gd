@@ -3,18 +3,23 @@ extends Control
 const BG := Color("#101827")
 const PANEL := Color("#1b2940")
 const ACCENT := Color("#e6b84f")
-const OWN := Color("#247b67")
-const ENEMY := Color("#874653")
 const TEXT := Color("#f2f4f8")
 const COUNTRY_DATA := "res://data/countries.json"
+
+const RECRUIT_COST := 50
+const RECRUIT_MANPOWER := 10
+const RECRUIT_AMOUNT := 10
+const ECONOMY_COST := 100
+const ECONOMY_INCOME_GAIN := 3
+const FORTIFY_COST := 80
+const FORTIFY_AMOUNT := 20
 
 var gold := 180
 var manpower := 120
 var turn := 1
 var selected_id := "IRN"
 var countries: Array[Dictionary] = []
-var country_buttons: Dictionary = {}
-var world_map
+var world_map: Control
 var gold_label: Label
 var manpower_label: Label
 var turn_label: Label
@@ -26,13 +31,15 @@ func _ready() -> void:
 	rng.randomize()
 	_load_country_data()
 	_build_ui()
-	_select_country(selected_id)
+	if not _country(selected_id).is_empty():
+		_select_country(selected_id)
+	elif not countries.is_empty():
+		_select_country(str(countries[0].get("id", "")))
 	_refresh()
 
 func _load_country_data() -> void:
 	var file := FileAccess.open(COUNTRY_DATA, FileAccess.READ)
 	if file == null:
-		status_label = null
 		push_error("Cannot open countries.json")
 		return
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
@@ -42,13 +49,15 @@ func _load_country_data() -> void:
 		return
 	countries.clear()
 	for raw in parsed["countries"]:
-		if not raw is Dictionary:
-			continue
-		var c: Dictionary = raw.duplicate(true)
-		c["owner"] = 0 if str(c.get("id", "")) == "IRN" else 1
-		c["troops"] = int(c.get("army", 0))
-		c["gold"] = 0
-		countries.append(c)
+		if raw is Dictionary:
+			var c: Dictionary = raw.duplicate(true)
+			c["owner"] = 0 if str(c.get("id", "")) == "IRN" else 1
+			c["troops"] = int(c.get("army", 50))
+			c["gold"] = int(c.get("gold", 0))
+			c["population"] = int(c.get("population", 5000000))
+			c["stability"] = int(c.get("stability", 70))
+			c["level"] = int(c.get("level", 1))
+			countries.append(c)
 
 func _build_ui() -> void:
 	var background := ColorRect.new()
@@ -78,7 +87,7 @@ func _build_ui() -> void:
 	root.add_child(header)
 
 	var subtitle := Label.new()
-	subtitle.text = "فرماندهی جهان • نسخه آزمایشی"
+	subtitle.text = "فرماندهی جهان • اقتصاد، ارتش و جنگ"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_color_override("font_color", TEXT)
 	root.add_child(subtitle)
@@ -99,7 +108,7 @@ func _build_ui() -> void:
 	var map_box := VBoxContainer.new()
 	map_panel.add_child(map_box)
 	var map_hint := Label.new()
-	map_hint.text = "نقشه جهان — برای انتخاب کشور روی آن ضربه بزن"
+	map_hint.text = "برای انتخاب قلمرو روی نقشه ضربه بزن"
 	map_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	map_hint.add_theme_color_override("font_color", TEXT)
 	map_box.add_child(map_hint)
@@ -109,7 +118,6 @@ func _build_ui() -> void:
 	world_map.country_selected.connect(_on_map_country_selected)
 	map_box.add_child(world_map)
 	world_map.set_campaign_state(countries, selected_id)
-	country_buttons.clear()
 
 	var info_panel := PanelContainer.new()
 	info_panel.add_theme_stylebox_override("panel", _style(PANEL, 12))
@@ -126,11 +134,14 @@ func _build_ui() -> void:
 	actions.add_theme_constant_override("v_separation", 7)
 	root.add_child(actions)
 	_add_action(actions, "استخدام ۱۰ سرباز • ۵۰ طلا", _recruit)
+	_add_action(actions, "توسعه اقتصاد • ۱۰۰ طلا", _upgrade_economy)
+	_add_action(actions, "تقویت دفاع • ۸۰ طلا", _fortify)
 	_add_action(actions, "حمله به قلمرو انتخابی", _attack)
 	_add_action(actions, "پایان نوبت", _end_turn)
 	_add_action(actions, "ذخیره بازی", _save_game)
 	_add_action(actions, "بارگذاری بازی", _load_game)
-	_add_action(actions, "شروع با کشور انتخاب‌شده", _start_with_selected_country)\n\t_add_action(actions, "راهنما", _show_help)
+	_add_action(actions, "شروع با کشور انتخاب‌شده", _start_with_selected_country)
+	_add_action(actions, "راهنما", _show_help)
 
 	status_label = Label.new()
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -148,156 +159,198 @@ func _make_label(parent: Control, value: String) -> Label:
 	return label
 
 func _add_action(parent: Control, caption: String, callback: Callable) -> void:
-	var b := Button.new()
-	b.text = caption
-	b.custom_minimum_size = Vector2(0, 54)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.add_theme_font_size_override("font_size", 14)
-	b.pressed.connect(callback)
-	parent.add_child(b)
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(0, 54)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size", 14)
+	button.pressed.connect(callback)
+	parent.add_child(button)
 
 func _style(color: Color, radius: int) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = color
-	s.set_corner_radius_all(radius)
-	s.content_margin_left = 10
-	s.content_margin_right = 10
-	s.content_margin_top = 8
-	s.content_margin_bottom = 8
-	return s
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_corner_radius_all(radius)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	return style
 
 func _country(id: String) -> Dictionary:
-	for c in countries:
-		if str(c.get("id", "")) == id:
-			return c
+	for country in countries:
+		if str(country.get("id", "")) == id:
+			return country
 	return {}
 
 func _on_map_country_selected(id: String) -> void:
 	if _country(id).is_empty():
-		_set_status("این کشور در نسخه فعلی قابل بازی نیست؛ در نقشه فقط نمایش داده می‌شود.")
+		_set_status("این کشور هنوز در داده‌های قابل‌بازی نیست.")
 		return
 	_select_country(id)
 
 func _select_country(id: String) -> void:
 	selected_id = id
-	var c := _country(id)
-	if c.is_empty():
+	var country := _country(id)
+	if country.is_empty():
 		return
-	var owner_name := "بازیکن" if int(c.owner) == 0 else "رقیب"
-	info_label.text = "%s  |  پایتخت: %s\nکنترل: %s  |  نیرو: %d  |  درآمد هر نوبت: %d" % [c.name, c.capital, owner_name, int(c.troops), int(c.income)]
+	var owner_name := "بازیکن" if int(country.get("owner", 1)) == 0 else "رقیب"
+	info_label.text = "%s | پایتخت: %s\nکنترل: %s | نیرو: %d | درآمد: %d\nجمعیت: %s | ثبات: %d%% | سطح اقتصاد: %d" % [
+		str(country.get("name", id)), str(country.get("capital", "نامشخص")), owner_name,
+		int(country.get("troops", 0)), int(country.get("income", 0)),
+		_format_population(int(country.get("population", 0))), int(country.get("stability", 70)),
+		int(country.get("level", 1))
+	]
 	_refresh()
+
+func _format_population(value: int) -> String:
+	if value >= 1000000:
+		return "%.1f میلیون" % (float(value) / 1000000.0)
+	return str(value)
 
 func _start_with_selected_country() -> void:
 	var chosen := _country(selected_id)
 	if chosen.is_empty():
-		_set_status("ابتدا یک کشور را از روی نقشه انتخاب کن.")
+		_set_status("ابتدا یک کشور را انتخاب کن.")
 		return
-	for c in countries:
-		c["owner"] = 1
-		c["gold"] = 0
+	for country in countries:
+		country["owner"] = 1
+		country["gold"] = 0
 	chosen["owner"] = 0
 	chosen["troops"] = max(60, int(chosen.get("army", 60)))
-	gold = max(120, int(chosen.get("income", 10)) * 8)
+	chosen["stability"] = 80
+	gold = max(150, int(chosen.get("income", 10)) * 8)
 	manpower = 120
 	turn = 1
-	_set_status("بازی جدید آغاز شد؛ کشور شما: %s" % chosen.name)
+	_set_status("کارزار جدید با کشور %s آغاز شد." % str(chosen.get("name", selected_id)))
 	_select_country(selected_id)
 
 func _recruit() -> void:
-	var c := _country(selected_id)
-	if c.is_empty() or int(c.owner) != 0:
+	var country := _country(selected_id)
+	if country.is_empty() or int(country.get("owner", 1)) != 0:
 		_set_status("برای استخدام باید قلمرو خودت را انتخاب کنی.")
 		return
-	if gold < 50 or manpower < 10:
-		_set_status("منابع کافی نداری.")
+	if gold < RECRUIT_COST or manpower < RECRUIT_MANPOWER:
+		_set_status("طلا یا نیروی انسانی کافی نداری.")
 		return
-	gold -= 50
-	manpower -= 10
-	c["troops"] = int(c.troops) + 10
-	_set_status("۱۰ سرباز در %s استخدام شدند." % c.name)
-	_refresh()
+	gold -= RECRUIT_COST
+	manpower -= RECRUIT_MANPOWER
+	country["troops"] = int(country.get("troops", 0)) + RECRUIT_AMOUNT
+	_set_status("۱۰ سرباز در %s استخدام شدند." % country.get("name", selected_id))
+	_select_country(selected_id)
+
+func _upgrade_economy() -> void:
+	var country := _country(selected_id)
+	if country.is_empty() or int(country.get("owner", 1)) != 0:
+		_set_status("برای توسعه اقتصاد، قلمرو خودت را انتخاب کن.")
+		return
+	if gold < ECONOMY_COST:
+		_set_status("برای توسعه اقتصاد ۱۰۰ طلا لازم داری.")
+		return
+	gold -= ECONOMY_COST
+	country["level"] = int(country.get("level", 1)) + 1
+	country["income"] = int(country.get("income", 0)) + ECONOMY_INCOME_GAIN
+	country["stability"] = min(100, int(country.get("stability", 70)) + 2)
+	_set_status("اقتصاد %s ارتقا یافت؛ درآمد هر نوبت ۳ واحد بیشتر شد." % country.get("name", selected_id))
+	_select_country(selected_id)
+
+func _fortify() -> void:
+	var country := _country(selected_id)
+	if country.is_empty() or int(country.get("owner", 1)) != 0:
+		_set_status("برای تقویت دفاع، قلمرو خودت را انتخاب کن.")
+		return
+	if gold < FORTIFY_COST:
+		_set_status("برای ساخت استحکامات ۸۰ طلا لازم داری.")
+		return
+	gold -= FORTIFY_COST
+	country["troops"] = int(country.get("troops", 0)) + FORTIFY_AMOUNT
+	country["stability"] = min(100, int(country.get("stability", 70)) + 1)
+	_set_status("دفاع %s تقویت شد؛ ۲۰ نیروی دفاعی اضافه شد." % country.get("name", selected_id))
+	_select_country(selected_id)
 
 func _attack() -> void:
 	var target := _country(selected_id)
-	if target.is_empty() or int(target.owner) == 0:
+	if target.is_empty() or int(target.get("owner", 1)) == 0:
 		_set_status("یک قلمرو دشمن را انتخاب کن.")
 		return
 	var adjacent := false
-	for c in countries:
-		if int(c.owner) == 0 and str(c.id) in target.get("neighbors", []):
-			adjacent = true
-			break
-	if not adjacent:
-		_set_status("این قلمرو با مرز زمینی به قلمروهای تو متصل نیست.")
-		return
 	var army := 0
-	for c in countries:
-		if int(c.owner) == 0:
-			army += int(c.troops)
-	var defense := int(target.troops)
-	var required := defense + 20
-	if army < required:
-		_set_status("نیروی کافی نیست؛ مجموع ارتش تو %d و نیروی لازم %d است." % [army, required])
+	for country in countries:
+		if int(country.get("owner", 1)) == 0:
+			army += int(country.get("troops", 0))
+			if str(country.get("id", "")) in target.get("neighbors", []):
+				adjacent = true
+	if not adjacent:
+		_set_status("این قلمرو با مرز زمینی به قلمرو تو متصل نیست.")
+		return
+	var defense := int(target.get("troops", 0))
+	if army < defense + 20:
+		_set_status("نیروی کافی نیست؛ ارتش تو %d و نیروی لازم %d است." % [army, defense + 20])
 		return
 	var loss := int(ceil(float(defense) * 0.45))
-	var remaining := army - loss
 	var owned: Array[Dictionary] = []
-	for c in countries:
-		if int(c.owner) == 0:
-			owned.append(c)
+	for country in countries:
+		if int(country.get("owner", 1)) == 0:
+			owned.append(country)
 	var per_country := int(ceil(float(loss) / max(1, owned.size())))
-	for c in owned:
-		c["troops"] = max(1, int(c.troops) - per_country)
+	for country in owned:
+		country["troops"] = max(1, int(country.get("troops", 0)) - per_country)
 	target["owner"] = 0
-	target["troops"] = max(8, int(remaining / max(1, owned.size() + 1)))
-	_set_status("قلمرو %s تصرف شد!" % target.name)
-	_refresh()
+	target["troops"] = max(8, int((army - loss) / max(1, owned.size() + 1)))
+	target["stability"] = 45
+	_set_status("قلمرو %s تصرف شد؛ ثبات آن پایین است." % target.get("name", selected_id))
+	_select_country(selected_id)
 
 func _end_turn() -> void:
 	turn += 1
 	var income := 0
-	for c in countries:
-		if int(c.owner) == 0:
-			income += int(c.income)
+	var population_growth := 0
+	for country in countries:
+		if int(country.get("owner", 1)) == 0:
+			var stability := int(country.get("stability", 70))
+			var tax_modifier := 0.5 + float(stability) / 200.0
+			income += int(round(float(country.get("income", 0)) * tax_modifier))
+			population_growth += max(1, int(int(country.get("population", 0)) / 1000000))
+			country["population"] = int(country.get("population", 0)) + population_growth * 100
+			country["stability"] = min(100, stability + 1)
 		else:
-			c["gold"] = int(c.get("gold", 0)) + int(c.income)
+			country["gold"] = int(country.get("gold", 0)) + int(country.get("income", 0))
 	gold += income
+	manpower += min(25, population_growth)
 	_run_ai_turns()
-	_set_status("درآمد تو: %d طلا • نوبت %d آغاز شد." % [income, turn])
+	_set_status("درآمد این نوبت: %d طلا | نیروی انسانی جدید: %d" % [income, min(25, population_growth)])
 	_refresh()
 
 func _run_ai_turns() -> void:
-	for c in countries:
-		if int(c.owner) == 0:
+	for country in countries:
+		if int(country.get("owner", 1)) == 0:
 			continue
-		var treasury := int(c.get("gold", 0))
-		if treasury >= 50 and int(c.troops) < 240:
-			c["gold"] = treasury - 50
-			c["troops"] = int(c.troops) + 10
+		country["gold"] = int(country.get("gold", 0)) + int(country.get("income", 0))
+		var treasury := int(country.get("gold", 0))
+		if treasury >= RECRUIT_COST and int(country.get("troops", 0)) < 250:
+			country["gold"] = treasury - RECRUIT_COST
+			country["troops"] = int(country.get("troops", 0)) + RECRUIT_AMOUNT
 			continue
-		var candidates: Array[Dictionary] = []
+		var targets: Array[Dictionary] = []
 		for other in countries:
-			if int(other.owner) == 0 and str(other.id) in c.get("neighbors", []):
-				candidates.append(other)
-		if candidates.is_empty():
+			if int(other.get("owner", 1)) != int(country.get("owner", 1)) and str(other.get("id", "")) in country.get("neighbors", []):
+				targets.append(other)
+		if targets.is_empty():
 			continue
-		candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-			return int(a.troops) < int(b.troops)
+		targets.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return int(a.get("troops", 0)) < int(b.get("troops", 0))
 		)
-		var target: Dictionary = candidates[0]
-		if int(c.troops) > int(target.troops) + 28 and rng.randf() < 0.18:
-			var attack_power := int(c.troops)
-			var defense := int(target.troops)
-			if attack_power > defense + 15:
-				target["owner"] = int(c.owner)
-				target["troops"] = max(6, int((attack_power - defense) / 2))
-				c["troops"] = max(5, int(attack_power * 0.55))
+		var target: Dictionary = targets[0]
+		if int(country.get("troops", 0)) > int(target.get("troops", 0)) + 35 and rng.randf() < 0.12:
+			target["owner"] = int(country.get("owner", 1))
+			target["troops"] = max(6, int((int(country.get("troops", 0)) - int(target.get("troops", 0))) / 2))
+			country["troops"] = max(5, int(int(country.get("troops", 0)) * 0.55))
 
 func _save_game() -> void:
 	var state := {"gold": gold, "manpower": manpower, "turn": turn, "selected_id": selected_id, "countries": countries}
-	var result := SaveManager.save_campaign(state)
+	var result: Error = SaveManager.save_campaign(state)
 	_set_status("بازی ذخیره شد." if result == OK else "ذخیره بازی ناموفق بود.")
-	
+
 func _load_game() -> void:
 	var state := SaveManager.load_campaign()
 	if state.is_empty():
@@ -310,15 +363,15 @@ func _load_game() -> void:
 	var saved: Variant = state.get("countries", [])
 	if saved is Array:
 		countries.clear()
-		for c in saved:
-			if c is Dictionary:
-				countries.append(c)
+		for item in saved:
+			if item is Dictionary:
+				countries.append(item)
 	_set_status("ذخیره بازی بارگذاری شد.")
 	_select_country(selected_id)
 	_refresh()
 
 func _show_help() -> void:
-	_set_status("قلمروهای هم‌مرز را تصرف کن، نیرو استخدام کن و با پایان هر نوبت درآمد بگیر. دشمنان نیز نوبت خود را بازی می‌کنند.")
+	_set_status("درآمد را با توسعه اقتصاد افزایش بده، دفاع را تقویت کن، سرباز استخدام کن و قلمروهای هم‌مرز را تصرف کن. ثبات بالاتر درآمد مالیاتی را بیشتر می‌کند.")
 
 func _set_status(message: String) -> void:
 	if status_label != null:
@@ -332,3 +385,12 @@ func _refresh() -> void:
 	turn_label.text = "نوبت %d" % turn
 	if world_map != null:
 		world_map.set_campaign_state(countries, selected_id)
+	if not _country(selected_id).is_empty() and info_label != null:
+		var current := _country(selected_id)
+		var owner_name := "بازیکن" if int(current.get("owner", 1)) == 0 else "رقیب"
+		info_label.text = "%s | پایتخت: %s\nکنترل: %s | نیرو: %d | درآمد: %d\nجمعیت: %s | ثبات: %d%% | سطح اقتصاد: %d" % [
+			str(current.get("name", selected_id)), str(current.get("capital", "نامشخص")), owner_name,
+			int(current.get("troops", 0)), int(current.get("income", 0)),
+			_format_population(int(current.get("population", 0))), int(current.get("stability", 70)),
+			int(current.get("level", 1))
+		]
