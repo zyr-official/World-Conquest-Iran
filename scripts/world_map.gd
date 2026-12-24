@@ -15,6 +15,7 @@ const PIXEL_STEP := 2.0
 
 var features: Array = []
 var owners: Dictionary = {}
+var country_details: Dictionary = {}
 var active_battles: Array = []
 var selected_id := "IRN"
 var map_ready := false
@@ -50,9 +51,15 @@ func _load_map() -> void:
 
 func set_campaign_state(country_list: Array, current_selection: String) -> void:
 	owners.clear()
+	country_details.clear()
 	for country in country_list:
 		if country is Dictionary:
-			owners[str(country.get("id", ""))] = int(country.get("owner", 1))
+			var country_id := str(country.get("id", ""))
+			owners[country_id] = int(country.get("owner", 1))
+			country_details[country_id] = {
+				"name": str(country.get("name", country_id)),
+				"troops": int(country.get("troops", 0))
+			}
 	selected_id = current_selection
 	queue_redraw()
 
@@ -126,8 +133,31 @@ func _draw() -> void:
 				continue
 			draw_colored_polygon(points, fill)
 			draw_polyline(points, BORDER, 1.5, false)
+	_draw_country_labels()
 	_draw_battles()
 	_draw_legend()
+
+func _draw_country_labels() -> void:
+	var font := ThemeDB.fallback_font
+	for feature in features:
+		var id := str(feature.get("id", ""))
+		if not country_details.has(id):
+			continue
+		if id != selected_id and zoom < 1.55:
+			continue
+		var center := _country_center(id)
+		if center == Vector2.ZERO or not Rect2(Vector2.ZERO, size).has_point(center):
+			continue
+		var details: Dictionary = country_details[id]
+		var country_name := str(details.get("name", id))
+		var troop_count := int(details.get("troops", 0))
+		var label_text := "%s  %d" % [country_name, troop_count]
+		var font_size := 9 if id == selected_id else 7
+		var text_size := font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+		var label_rect := Rect2(center.x - text_size.x * 0.5 - 4, center.y - 15, text_size.x + 8, 20)
+		draw_rect(label_rect, Color("#101827dd"))
+		draw_rect(label_rect, SELECTED if id == selected_id else BORDER, false, 1.0)
+		draw_string(font, Vector2(center.x - text_size.x * 0.5, center.y - 2), label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("#fff4d5"))
 
 func _draw_battles() -> void:
 	for battle in active_battles:
