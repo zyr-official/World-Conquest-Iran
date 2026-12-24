@@ -84,6 +84,9 @@ func _build_ui() -> void:
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	header.add_theme_font_size_override("font_size", 27)
 	header.add_theme_color_override("font_color", ACCENT)
+	header.add_theme_color_override("font_shadow_color", Color("#000000"))
+	header.add_theme_constant_override("shadow_offset_x", 2)
+	header.add_theme_constant_override("shadow_offset_y", 2)
 	root.add_child(header)
 
 	var subtitle := Label.new()
@@ -164,17 +167,43 @@ func _add_action(parent: Control, caption: String, callback: Callable) -> void:
 	button.custom_minimum_size = Vector2(0, 54)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_color_override("font_color", Color("#f4f0d8"))
+	button.add_theme_color_override("font_hover_color", Color("#ffffff"))
+	button.add_theme_stylebox_override("normal", _pixel_style(Color("#344b45")))
+	button.add_theme_stylebox_override("hover", _pixel_style(Color("#496b5b")))
+	button.add_theme_stylebox_override("pressed", _pixel_style(Color("#b58a3b")))
+	button.add_theme_stylebox_override("focus", _pixel_style(Color("#496b5b")))
 	button.pressed.connect(callback)
 	parent.add_child(button)
 
 func _style(color: Color, radius: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
-	style.set_corner_radius_all(radius)
+	style.set_corner_radius_all(0)
+	style.border_width_left = 2
+	style.border_width_top = 2
+	style.border_width_right = 2
+	style.border_width_bottom = 2
+	style.border_color = Color("#0b141d")
 	style.content_margin_left = 10
 	style.content_margin_right = 10
 	style.content_margin_top = 8
 	style.content_margin_bottom = 8
+	return style
+
+func _pixel_style(color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_corner_radius_all(0)
+	style.border_width_left = 2
+	style.border_width_top = 2
+	style.border_width_right = 2
+	style.border_width_bottom = 2
+	style.border_color = Color("#0b141d")
+	style.content_margin_left = 8
+	style.content_margin_right = 8
+	style.content_margin_top = 6
+	style.content_margin_bottom = 6
 	return style
 
 func _country(id: String) -> Dictionary:
