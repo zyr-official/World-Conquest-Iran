@@ -99,7 +99,7 @@ func _build_ui() -> void:
 	var map_box := VBoxContainer.new()
 	map_panel.add_child(map_box)
 	var map_hint := Label.new()
-	map_hint.text = "فهرست قلمروهای جهان — برای انتخاب ضربه بزن"
+	map_hint.text = "نقشه جهان — برای انتخاب کشور روی آن ضربه بزن"
 	map_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	map_hint.add_theme_color_override("font_color", TEXT)
 	map_box.add_child(map_hint)
