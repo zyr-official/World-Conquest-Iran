@@ -364,6 +364,11 @@ func _draw_battles() -> void:
 			_draw_pixel_route(start, finish, route_color)
 		var progress := clampf(float(battle.get("elapsed", 0.0)) / maxf(0.1, float(battle.get("duration", 9.0))), 0.0, 1.0)
 		var marker := start.lerp(finish, progress)
+		if not is_naval:
+			var battle_units: Dictionary = battle.get("units", {})
+			var artillery_count := int(battle_units.get("artillery", 0))
+			if artillery_count > 0:
+				_draw_artillery_salvo(start, finish, progress, artillery_count)
 		var snapped_marker := Vector2(round(marker.x / 4.0) * 4.0, round(marker.y / 4.0) * 4.0)
 		draw_rect(Rect2(snapped_marker - Vector2(9, 8), Vector2(18, 16)), Color("#171719"))
 		if is_naval:
@@ -375,6 +380,19 @@ func _draw_battles() -> void:
 		draw_string(ThemeDB.fallback_font, snapped_marker + Vector2(11, 3), force_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#fff2c7"))
 		draw_rect(Rect2(finish - Vector2(5, 5), Vector2(10, 10)), Color("#211b17"))
 		draw_rect(Rect2(finish - Vector2(3, 3), Vector2(6, 6)), route_color)
+
+func _draw_artillery_salvo(start: Vector2, finish: Vector2, progress: float, artillery_count: int) -> void:
+	var distance := start.distance_to(finish)
+	var shell_count := mini(3, maxi(1, int(ceil(float(artillery_count) / 3.0))))
+	for shell_index in range(shell_count):
+		var phase := fposmod(progress + float(shell_index) / float(shell_count), 1.0)
+		var point := start.lerp(finish, phase)
+		point.y -= sin(phase * PI) * minf(28.0, distance * 0.12)
+		var snapped := Vector2(round(point.x / 4.0) * 4.0, round(point.y / 4.0) * 4.0)
+		draw_rect(Rect2(snapped - Vector2(4, 4), Vector2(8, 8)), Color("#3b2418"))
+		draw_rect(Rect2(snapped - Vector2(2, 2), Vector2(4, 4)), Color("#ffd477"))
+		var trail := snapped - Vector2(4, -4)
+		draw_rect(Rect2(trail, Vector2(3, 3)), Color("#f08b45"))
 
 func _draw_capture_effects() -> void:
 	for effect in capture_effects:
