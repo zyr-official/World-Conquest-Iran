@@ -54,6 +54,9 @@ var event_log: Array[String] = []
 var experience := 0
 var player_rank := "Recruit"
 var medals: Array[String] = []
+var victory_threshold := 0.5
+var campaign_won := false
+const COASTAL_COUNTRIES := {"IRN": true, "USA": true, "CAN": true, "MEX": true, "BRA": true, "ARG": true, "CHL": true, "PER": true, "COL": true, "VEN": true, "GBR": true, "FRA": true, "ESP": true, "PRT": true, "ITA": true, "DEU": true, "NLD": true, "BEL": true, "NOR": true, "SWE": true, "FIN": true, "DNK": true, "POL": true, "UKR": true, "RUS": true, "TUR": true, "GRC": true, "EGY": true, "LBY": true, "TUN": true, "DZA": true, "MAR": true, "MRT": true, "SEN": true, "GHA": true, "CIV": true, "NGA": true, "CMR": true, "GAB": true, "AGO": true, "NAM": true, "ZAF": true, "MOZ": true, "TZA": true, "KEN": true, "SOM": true, "ERI": true, "DJI": true, "SDN": true, "SAU": true, "YEM": true, "OMN": true, "PAK": true, "IND": true, "BGD": true, "MMR": true, "THA": true, "KHM": true, "VNM": true, "MYS": true, "SGP": true, "IDN": true, "PHL": true, "CHN": true, "PRK": true, "KOR": true, "JPN": true, "AUS": true, "NZL": true, "PNG": true, "FJI": true, "CUB": true, "HTI": true, "DOM": true, "JAM": true, "ISL": true, "IRL": true, "HRV": true, "ALB": true, "MNE": true, "EST": true, "LVA": true, "LTU": true, "GEO": true, "AZE": true, "KWT": true, "QAT": true, "BHR": true, "IRQ": true, "ISR": true, "LBN": true, "SYR": true, "JOR": true}
 const UNIT_DATA := {
 	"tank": {"name": "تانک", "cost": 180, "power": 28, "manpower": 8},
 	"artillery": {"name": "توپخانه", "cost": 150, "power": 22, "manpower": 6},
@@ -257,6 +260,7 @@ func _build_ui() -> void:
 	tabs.add_child(diplomacy_tab)
 	_add_action(diplomacy_tab, "اتحاد", _toggle_alliance)
 	_add_action(diplomacy_tab, "پیمان صلح", _offer_peace)
+	_add_action(diplomacy_tab, "ارسال هدیه ۷۵🪙", _send_gift)
 	_add_action(diplomacy_tab, "پایان نوبت", _end_turn)
 
 	var system_tab := GridContainer.new()
@@ -266,6 +270,9 @@ func _build_ui() -> void:
 	_add_action(system_tab, "ذخیره", _save_game)
 	_add_action(system_tab, "بارگذاری", _load_game)
 	_add_action(system_tab, "انتخاب کشور", _start_with_selected_country)
+	_add_action(system_tab, "پیروزی ۵۰٪", func() -> void: _set_victory_threshold(0.5))
+	_add_action(system_tab, "پیروزی ۶۰٪", func() -> void: _set_victory_threshold(0.6))
+	_add_action(system_tab, "پیروزی ۷۵٪", func() -> void: _set_victory_threshold(0.75))
 
 	var construction_tab := GridContainer.new()
 	construction_tab.name = "ساخت‌وساز"
@@ -286,6 +293,7 @@ func _build_ui() -> void:
 	tabs.add_child(navy_tab)
 	_add_action(navy_tab, "ساخت ناو\n۳۰۰🪙", _build_ship)
 	_add_action(navy_tab, "وضعیت ناوگان", _show_navy)
+	_add_action(navy_tab, "تهاجم دریایی", _naval_invasion)
 
 	var arsenal_tab := GridContainer.new()
 	arsenal_tab.name = "زرادخانه"
@@ -303,6 +311,7 @@ func _build_ui() -> void:
 	tabs.add_child(events_tab)
 	_add_action(events_tab, "گزارش رویدادها", _show_events)
 	_add_action(events_tab, "رتبه و مدال‌ها", _show_progress)
+	_add_action(events_tab, "عقب‌نشینی از نبرد", _retreat_selected_battle)
 
 	var research_tab := GridContainer.new()
 	research_tab.name = "تحقیق"
@@ -457,6 +466,8 @@ func _start_with_selected_country() -> void:
 	research_points = 0
 	technology_level = 0
 	active_battles.clear()
+	active_reclaims.clear()
+	campaign_won = false
 	diplomacy.clear()
 	diplomacy_turns.clear()
 	ceasefire_remaining = START_CEASEFIRE
@@ -689,6 +700,125 @@ func _research_track(track: String) -> void:
 	_set_status("تحقیق %s به سطح %d ارتقا یافت." % [RESEARCH_NAMES[track], level + 1])
 	_refresh()
 
+
+func _naval_invasion() -> void:
+	var target := _country(selected_id)
+	if target.is_empty() or int(target.get("owner", 1)) == 0:
+		_set_status("برای تهاجم دریایی یک کشور دشمن را انتخاب کن.")
+		return
+	if not COASTAL_COUNTRIES.has(selected_id):
+		_set_status("این کشور در فهرست مناطق ساحلی قابل دسترسی دریایی نیست.")
+		return
+	if _is_protected(selected_id):
+		_set_status("با این کشور پیمان داری و نمی‌توانی به آن حمله کنی.")
+		return
+	if ceasefire_remaining > 0.0:
+		_set_status("تا پایان آتش‌بس امکان تهاجم دریایی وجود ندارد.")
+		return
+	for battle in active_battles:
+		if str(battle.get("target", "")) == selected_id:
+			_set_status("برای این کشور در حال حاضر عملیات نظامی جریان دارد.")
+			return
+	var source: Dictionary = {}
+	for country in countries:
+		if int(country.get("owner", 1)) != 0 or int(country.get("port_level", 0)) < 1:
+			continue
+		if int(country.get("ships", 0)) < 1 or int(country.get("troops", 0)) < 10:
+			continue
+		if source.is_empty() or int(country.get("ships", 0)) > int(source.get("ships", 0)):
+			source = country
+	if source.is_empty():
+		_set_status("برای تهاجم دریایی به بندر فعال، ناو و نیروی زمینی نیاز داری.")
+		return
+	var committed := int(floor(float(source.get("troops", 0)) * attack_force_ratio))
+	var ships_needed := maxi(1, int(ceil(float(committed) / 25.0)))
+	if committed < 5:
+		_set_status("نیروی زمینی کافی برای عملیات وجود ندارد.")
+		return
+	if int(source.get("ships", 0)) < ships_needed:
+		_set_status("برای انتقال %d سرباز حداقل %d ناو لازم داری." % [committed, ships_needed])
+		return
+	source["troops"] = int(source.get("troops", 0)) - committed
+	source["ships"] = int(source.get("ships", 0)) - ships_needed
+	active_battles.append({
+		"source": str(source.get("id", "")),
+		"target": selected_id,
+		"troops": committed,
+		"units": {"tank": 0, "artillery": 0, "aircraft": 0},
+		"elapsed": 0.0,
+		"duration": BATTLE_DURATION * 1.6,
+		"attacker_owner": 0,
+		"naval": true,
+		"ships": ships_needed
+	})
+	_log_event("ناوگان %s با %d سرباز به %s یورش برد." % [source.get("name", ""), committed, target.get("name", selected_id)])
+	_set_status("تهاجم دریایی به %s آغاز شد؛ %d ناو و %d سرباز اعزام شدند." % [target.get("name", selected_id), ships_needed, committed])
+	_refresh()
+
+func _retreat_selected_battle() -> void:
+	for i in range(active_battles.size() - 1, -1, -1):
+		var battle: Dictionary = active_battles[i]
+		if str(battle.get("target", "")) != selected_id or int(battle.get("attacker_owner", 0)) != 0:
+			continue
+		var source := _country(str(battle.get("source", "")))
+		if source.is_empty():
+			_set_status("مبدأ این عملیات دیگر در دسترس نیست.")
+			return
+		var committed := int(battle.get("troops", 0))
+		var survivors := int(floor(float(committed) * 0.75))
+		source["troops"] = int(source.get("troops", 0)) + survivors
+		var units: Dictionary = battle.get("units", {})
+		var source_units: Dictionary = source.get("units", {"tank": 0, "artillery": 0, "aircraft": 0})
+		for unit_type in UNIT_DATA.keys():
+			source_units[unit_type] = int(source_units.get(unit_type, 0)) + int(floor(float(units.get(unit_type, 0)) * 0.75))
+		source["units"] = source_units
+		active_battles.remove_at(i)
+		_log_event("عملیات علیه %s لغو شد؛ ۲۵٪ نیروی اعزامی از دست رفت." % _country(selected_id).get("name", selected_id))
+		_set_status("عقب‌نشینی انجام شد؛ %d سرباز برگشتند و ۲۵٪ نیرو از دست رفت." % survivors)
+		_refresh()
+		return
+	_set_status("برای این کشور عملیات فعالی از طرف تو وجود ندارد.")
+
+func _send_gift() -> void:
+	var target := _country(selected_id)
+	if target.is_empty() or int(target.get("owner", 1)) == 0:
+		_set_status("برای ارسال هدیه یک کشور دیگر را انتخاب کن.")
+		return
+	const GIFT_COST := 75
+	if gold < GIFT_COST:
+		_set_status("برای ارسال هدیه به ۷۵ طلا نیاز داری.")
+		return
+	gold -= GIFT_COST
+	target["gold"] = int(target.get("gold", 0)) + GIFT_COST
+	target["stability"] = mini(100, int(target.get("stability", 70)) + 5)
+	diplomacy[selected_id] = "gift"
+	diplomacy_turns[selected_id] = 2
+	_log_event("برای %s هدیه‌ای به ارزش ۷۵ طلا فرستادی." % target.get("name", selected_id))
+	_set_status("هدیه به %s رسید؛ رابطه برای دو نوبت دوستانه‌تر شد." % target.get("name", selected_id))
+	_refresh()
+
+func _set_victory_threshold(value: float) -> void:
+	victory_threshold = clampf(value, 0.5, 0.75)
+	campaign_won = false
+	_set_status("شرط پیروزی روی کنترل %d٪ قلمرو تنظیم شد." % int(victory_threshold * 100.0))
+	_check_victory()
+
+func _check_victory() -> void:
+	if campaign_won or countries.is_empty():
+		return
+	var owned := 0
+	for country in countries:
+		if int(country.get("owner", 1)) == 0:
+			owned += 1
+	var ratio := float(owned) / float(countries.size())
+	if ratio >= victory_threshold:
+		campaign_won = true
+		_award_progress(150)
+		if not medals.has("فرمانروای قاره‌ها"):
+			medals.append("فرمانروای قاره‌ها")
+		_log_event("پیروزی! کنترل %d%% قلمرو جهان به دست آمد." % int(ratio * 100.0))
+		_set_status("پیروزی بزرگ! %d٪ از قلمرو جهان را کنترل می‌کنی." % int(ratio * 100.0))
+
 func _build_ship() -> void:
 	var country := _country(selected_id)
 	if country.is_empty() or int(country.get("owner", 1)) != 0:
@@ -802,6 +932,8 @@ func _relation_text(country_id: String) -> String:
 		return "متحد • %d نوبت" % remaining
 	if relation == "peace":
 		return "پیمان صلح • %d نوبت" % remaining
+	if relation == "gift":
+		return "دوستانه • %d نوبت" % remaining
 	return "بدون پیمان"
 
 func _tick_diplomacy() -> void:
@@ -927,6 +1059,10 @@ func _update_battles() -> void:
 		if target.is_empty() or source.is_empty() or int(target.get("owner", 1)) == attacker_owner or _is_protected(str(battle.get("target", ""))):
 			if not source.is_empty():
 				source["troops"] = int(source.get("troops", 0)) + int(battle.get("troops", 0))
+				var returned_units: Dictionary = source.get("units", {"tank": 0, "artillery": 0, "aircraft": 0})
+				for unit_type in UNIT_DATA.keys():
+					returned_units[unit_type] = int(returned_units.get(unit_type, 0)) + int(battle.get("units", {}).get(unit_type, 0))
+				source["units"] = returned_units
 			active_battles.remove_at(i)
 			continue
 		if float(battle.get("elapsed", 0.0)) < float(battle.get("duration", BATTLE_DURATION)):
@@ -947,6 +1083,8 @@ func _update_battles() -> void:
 			target["stability"] = 45
 			_award_progress(25)
 			_log_event("%s تصرف شد." % target.get("name", battle.get("target", "")))
+			if bool(battle.get("naval", false)):
+				_log_event("تهاجم دریایی به %s با موفقیت ساحل را تصرف کرد." % target.get("name", battle.get("target", "")))
 			var defeated_owner := 1 - attacker_owner
 			var remaining_enemy_lands := 0
 			for owned in countries:
@@ -973,11 +1111,15 @@ func _update_battles() -> void:
 			for unit_type in UNIT_DATA.keys():
 				returned_units[unit_type] = int(returned_units.get(unit_type, 0)) + int(int(lost_units.get(unit_type, 0)) * 0.5)
 			source["units"] = returned_units
+			if bool(battle.get("naval", false)):
+				source["troops"] = int(source.get("troops", 0)) + int(floor(float(attackers) * 0.5))
+				_log_event("تهاجم دریایی به %s دفع شد؛ ناوهای اعزامی از دست رفتند." % target.get("name", battle.get("target", "")))
 			_log_event("حمله به %s دفع شد." % target.get("name", battle.get("target", "")))
 			_set_status("حمله به %s دفع شد؛ مدافعان %d نیرو از دست دادند." % [
 				str(target.get("name", battle.get("target", ""))), defender_losses
 			])
 		active_battles.remove_at(i)
+		_check_victory()
 		_refresh()
 
 func _update_battle_display() -> void:
@@ -994,8 +1136,9 @@ func _update_battle_display() -> void:
 			var elapsed := float(battle.get("elapsed", 0.0))
 			var duration := float(battle.get("duration", BATTLE_DURATION))
 			var progress := int(clampf(elapsed / duration, 0.0, 1.0) * 100.0)
-			lines.append("درگیری با %s • پیشرفت %d%% • مهاجمان %d" % [
-				str(target.get("name", battle.get("target", ""))),
+			var battle_type := "تهاجم دریایی" if bool(battle.get("naval", false)) else "نبرد زمینی"
+			lines.append("%s با %s • پیشرفت %d%% • مهاجمان %d" % [
+				battle_type, str(target.get("name", battle.get("target", ""))),
 				progress, int(battle.get("troops", 0))
 			])
 	battle_label.text = "\n".join(lines)
@@ -1026,6 +1169,7 @@ func _end_turn() -> void:
 	manpower += mini(25, population_growth + int(research_levels.get("population", 0)) * 2)
 	_log_event("درآمد %d طلا و %d امتیاز تحقیق دریافت شد." % [income, research_gain])
 	_run_ai_turns()
+	_check_victory()
 	_set_status("درآمد این نوبت: %d طلا | نیروی انسانی جدید: %d" % [income, min(25, population_growth)])
 	_refresh()
 
@@ -1050,7 +1194,7 @@ func _run_ai_realtime() -> void:
 			continue
 		var target: Dictionary = {}
 		for other in countries:
-			if int(other.get("owner", 1)) != 0 or _is_protected(str(other.get("id", ""))):
+			if int(other.get("owner", 1)) != 0 or _is_protected(str(other.get("id", ""))) or str(diplomacy.get(str(other.get("id", "")), "")) == "gift":
 				continue
 			if str(other.get("id", "")) not in country.get("neighbors", []):
 				continue
@@ -1094,7 +1238,7 @@ func _run_ai_realtime() -> void:
 	_refresh()
 
 func _save_game() -> void:
-	var state := {"gold": gold, "manpower": manpower, "turn": turn, "selected_id": selected_id, "countries": countries, "active_battles": active_battles, "ceasefire_remaining": ceasefire_remaining, "diplomacy": diplomacy, "diplomacy_turns": diplomacy_turns, "research_points": research_points, "technology_level": technology_level, "research_levels": research_levels, "event_log": event_log, "experience": experience, "player_rank": player_rank, "medals": medals, "active_reclaims": active_reclaims}
+	var state := {"gold": gold, "manpower": manpower, "turn": turn, "selected_id": selected_id, "countries": countries, "active_battles": active_battles, "ceasefire_remaining": ceasefire_remaining, "diplomacy": diplomacy, "diplomacy_turns": diplomacy_turns, "research_points": research_points, "technology_level": technology_level, "research_levels": research_levels, "event_log": event_log, "experience": experience, "player_rank": player_rank, "medals": medals, "active_reclaims": active_reclaims, "victory_threshold": victory_threshold, "campaign_won": campaign_won}
 	var result: Error = SaveManager.save_campaign(state)
 	_set_status("بازی ذخیره شد." if result == OK else "ذخیره بازی ناموفق بود.")
 
@@ -1136,6 +1280,8 @@ func _load_game() -> void:
 	experience = int(state.get("experience", 0))
 	player_rank = str(state.get("player_rank", "Recruit"))
 	medals = state.get("medals", [])
+	victory_threshold = float(state.get("victory_threshold", 0.5))
+	campaign_won = bool(state.get("campaign_won", false))
 	_set_status("ذخیره بازی بارگذاری شد.")
 	_select_country(selected_id)
 	_refresh()
