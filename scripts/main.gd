@@ -461,6 +461,8 @@ func _end_turn() -> void:
 	_refresh()
 
 func _run_ai_turns() -> void:
+	# AI income and recruitment remain turn-based; all invasions are handled
+	# by _run_ai_realtime() so territory is never captured instantly here.
 	for country in countries:
 		if int(country.get("owner", 1)) == 0:
 			continue
@@ -469,22 +471,6 @@ func _run_ai_turns() -> void:
 		if treasury >= RECRUIT_COST and int(country.get("troops", 0)) < 250:
 			country["gold"] = treasury - RECRUIT_COST
 			country["troops"] = int(country.get("troops", 0)) + RECRUIT_AMOUNT
-			continue
-		var targets: Array[Dictionary] = []
-		for other in countries:
-			if int(other.get("owner", 1)) != int(country.get("owner", 1)) and str(other.get("id", "")) in country.get("neighbors", []):
-				targets.append(other)
-		if targets.is_empty():
-			continue
-		targets.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-			return int(a.get("troops", 0)) < int(b.get("troops", 0))
-		)
-		var target: Dictionary = targets[0]
-		if int(country.get("troops", 0)) > int(target.get("troops", 0)) + 35 and rng.randf() < 0.12:
-			target["owner"] = int(country.get("owner", 1))
-			target["troops"] = max(6, int((int(country.get("troops", 0)) - int(target.get("troops", 0))) / 2))
-			country["troops"] = max(5, int(int(country.get("troops", 0)) * 0.55))
-
 
 func _run_ai_realtime() -> void:
 	if active_battles.size() >= 3:
