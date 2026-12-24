@@ -111,6 +111,8 @@ func _load_country_data() -> void:
 		if raw is Dictionary:
 			var c: Dictionary = raw.duplicate(true)
 			c["owner"] = 0 if str(c.get("id", "")) == "IRN" else 1
+			c["base_income"] = int(c.get("income", 0))
+			c["base_population"] = int(c.get("population", 5000000))
 			c["troops"] = int(c.get("army", 50))
 			c["gold"] = int(c.get("gold", 0))
 			c["population"] = int(c.get("population", 5000000))
@@ -465,6 +467,29 @@ func _start_with_selected_country() -> void:
 	for country in countries:
 		country["owner"] = 1
 		country["gold"] = 0
+		country["income"] = int(country.get("base_income", country.get("income", 0)))
+		country["population"] = int(country.get("base_population", country.get("population", 5000000)))
+		country["troops"] = int(country.get("army", 50))
+		country["stability"] = 70
+		country["level"] = 1
+		country["factory_level"] = 0
+		country["industry_level"] = 0
+		country["lab_level"] = 0
+		country["barracks_level"] = 0
+		country["port_level"] = 0
+		country["city_level"] = 0
+		country["army_base_level"] = 0
+		country["air_base_level"] = 0
+		country["missile_silo_level"] = 0
+		country["air_defense_level"] = 0
+		country["research_income"] = 0
+		country["recruit_bonus"] = 0
+		country["naval_capacity"] = 0
+		country["ships"] = 0
+		country["bunker_level"] = 0
+		country["population_cap"] = 5000000
+		country["units"] = {"tank": 0, "artillery": 0, "aircraft": 0}
+		country["ruins"] = false
 	chosen["owner"] = 0
 	chosen["troops"] = max(60, int(chosen.get("army", 60)))
 	chosen["stability"] = 80
@@ -473,6 +498,12 @@ func _start_with_selected_country() -> void:
 	turn = 1
 	research_points = 0
 	technology_level = 0
+	research_levels = {"weapons": 0, "defense": 0, "logistics": 0, "economy": 0, "population": 0, "artillery": 0}
+	event_log.clear()
+	experience = 0
+	player_rank = "Recruit"
+	medals.clear()
+	victory_threshold = 0.5
 	active_battles.clear()
 	active_reclaims.clear()
 	campaign_won = false
@@ -581,8 +612,22 @@ func _place_building(country_id: String) -> void:
 		_set_status("طلای کافی برای ساخت این ساختمان نداری.")
 		return
 	var levels_key := key + "_level"
+	var current_level := int(target.get(levels_key, 0))
+	if current_level >= 5:
+		pending_building = ""
+		_set_status("این ساختمان به حداکثر سطح ۵ رسیده است.")
+		return
+	if key == "port" and not COASTAL_COUNTRIES.has(country_id):
+		pending_building = ""
+		_set_status("بندر فقط در کشور ساحلی قابل ساخت است.")
+		return
+	cost *= current_level + 1
+	if gold < cost:
+		pending_building = ""
+		_set_status("برای ارتقای این ساختمان به %d طلا نیاز داری." % cost)
+		return
 	gold -= cost
-	target[levels_key] = int(target.get(levels_key, 0)) + 1
+	target[levels_key] = current_level + 1
 	match key:
 		"factory":
 			target["income"] = int(target.get("income", 0)) + 6
@@ -898,6 +943,9 @@ func _build_ship() -> void:
 	var country := _country(selected_id)
 	if country.is_empty() or int(country.get("owner", 1)) != 0:
 		_set_status("برای ساخت ناو، قلمرو خودت را انتخاب کن.")
+		return
+	if not COASTAL_COUNTRIES.has(selected_id):
+		_set_status("برای ساخت ناو باید کشور ساحلی انتخاب کنی.")
 		return
 	if int(country.get("port_level", 0)) < 1 or int(country.get("naval_capacity", 0)) <= int(country.get("ships", 0)):
 		_set_status("ابتدا در این قلمرو بندر بساز یا ظرفیت بندر را ارتقا بده.")
@@ -1235,7 +1283,7 @@ func _end_turn() -> void:
 			tax_modifier *= 1.0 + float(research_levels.get("economy", 0)) * 0.05
 			income += int(round(float(country.get("income", 0)) * tax_modifier))
 			population_growth += max(1, int(int(country.get("population", 0)) / 1000000))
-			country["population"] = int(country.get("population", 0)) + population_growth * 100
+			country["population"] = mini(int(country.get("population_cap", 5000000)), int(country.get("population", 0)) + population_growth * 100)
 			country["stability"] = min(100, stability + 1)
 		else:
 			country["gold"] = int(country.get("gold", 0)) + int(country.get("income", 0))
