@@ -15,6 +15,7 @@ const PIXEL_STEP := 2.0
 
 var features: Array = []
 var owners: Dictionary = {}
+var active_battles: Array = []
 var selected_id := "IRN"
 var map_ready := false
 var view_min_lat := -58.0
@@ -48,6 +49,29 @@ func set_campaign_state(country_list: Array, current_selection: String) -> void:
 			owners[str(country.get("id", ""))] = int(country.get("owner", 1))
 	selected_id = current_selection
 	queue_redraw()
+
+func set_battles(battles: Array) -> void:
+	active_battles = battles.duplicate(true)
+	queue_redraw()
+
+func _country_center(country_id: String) -> Vector2:
+	for feature in features:
+		if str(feature.get("id", "")) != country_id:
+			continue
+		var rings: Array = feature.get("rings", [])
+			if rings.is_empty() or not rings[0] is Array or rings[0].is_empty():
+				return Vector2.ZERO
+			var lon_sum := 0.0
+			var lat_sum := 0.0
+			var count := 0
+			for coordinate in rings[0]:
+				if coordinate is Array and coordinate.size() >= 2:
+					lon_sum += float(coordinate[0])
+					lat_sum += float(coordinate[1])
+					count += 1
+			if count > 0:
+				return _project(lon_sum / count, lat_sum / count)
+	return Vector2.ZERO
 
 func _project(lon: float, lat: float) -> Vector2:
 	var usable := Rect2(8, 8, max(1.0, size.x - 16), max(1.0, size.y - 16))
@@ -98,7 +122,20 @@ func _draw() -> void:
 			draw_colored_polygon(points, fill)
 			draw_polyline(points, BORDER, 1.5, false)
 
+	_draw_battles()
 	_draw_legend()
+
+func _draw_battles() -> void:
+	for battle in active_battles:
+		var start := _country_center(str(battle.get("source", "")))
+		var finish := _country_center(str(battle.get("target", "")))
+		if start == Vector2.ZERO or finish == Vector2.ZERO:
+			continue
+		draw_line(start, finish, Color("#f5d36b"), 3.0, true)
+		var progress := clampf(float(battle.get("elapsed", 0.0)) / maxf(0.1, float(battle.get("duration", 9.0))), 0.0, 1.0)
+		var marker := start.lerp(finish, progress)
+		draw_circle(marker, 5.0, Color("#fff0a6"))
+		draw_circle(marker, 2.0, Color("#b94b3e"))
 
 func _draw_legend() -> void:
 	var y := size.y - 15.0
