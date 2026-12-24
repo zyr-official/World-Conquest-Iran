@@ -20,6 +20,12 @@ var selected_id := "IRN"
 var map_ready := false
 var view_min_lat := -58.0
 var view_max_lat := 85.0
+var zoom := 1.0
+var pan := Vector2.ZERO
+var pointer_down := false
+var dragging := false
+var last_pointer := Vector2.ZERO
+var drag_distance := 0.0
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(340, 260)
@@ -59,18 +65,18 @@ func _country_center(country_id: String) -> Vector2:
 		if str(feature.get("id", "")) != country_id:
 			continue
 		var rings: Array = feature.get("rings", [])
-			if rings.is_empty() or not rings[0] is Array or rings[0].is_empty():
-				return Vector2.ZERO
-			var lon_sum := 0.0
-			var lat_sum := 0.0
-			var count := 0
-			for coordinate in rings[0]:
-				if coordinate is Array and coordinate.size() >= 2:
-					lon_sum += float(coordinate[0])
-					lat_sum += float(coordinate[1])
-					count += 1
-			if count > 0:
-				return _project(lon_sum / count, lat_sum / count)
+		if rings.is_empty() or not rings[0] is Array or rings[0].is_empty():
+			return Vector2.ZERO
+		var lon_sum := 0.0
+		var lat_sum := 0.0
+		var count := 0
+		for coordinate in rings[0]:
+			if coordinate is Array and coordinate.size() >= 2:
+				lon_sum += float(coordinate[0])
+				lat_sum += float(coordinate[1])
+				count += 1
+		if count > 0:
+			return _project(lon_sum / count, lat_sum / count)
 	return Vector2.ZERO
 
 func _project(lon: float, lat: float) -> Vector2:
@@ -81,7 +87,9 @@ func _project(lon: float, lat: float) -> Vector2:
 	var x := (lon + 180.0) * scale
 	var clamped_lat := clampf(lat, view_min_lat, view_max_lat)
 	var y := (view_max_lat - clamped_lat) * scale
-	var point := offset + Vector2(x, y)
+	var base_point := offset + Vector2(x, y)
+	var center := usable.get_center()
+	var point := center + (base_point - center) * zoom + pan
 	return Vector2(round(point.x / PIXEL_STEP) * PIXEL_STEP, round(point.y / PIXEL_STEP) * PIXEL_STEP)
 
 func _draw() -> void:
@@ -89,13 +97,10 @@ func _draw() -> void:
 	if not map_ready:
 		draw_string(ThemeDB.fallback_font, Vector2(16, 28), "WORLD MAP DATA MISSING", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
 		return
-
-	# Subtle square sea grid reinforces the pixel-art board-game presentation.
 	for x in range(0, int(size.x), 16):
 		draw_line(Vector2(x, 0), Vector2(x, size.y), GRID, 1.0, false)
 	for y in range(0, int(size.y), 16):
 		draw_line(Vector2(0, y), Vector2(size.x, y), GRID, 1.0, false)
-
 	for feature in features:
 		var id := str(feature.get("id", ""))
 		var owner := int(owners.get(id, -1))
@@ -121,7 +126,6 @@ func _draw() -> void:
 				continue
 			draw_colored_polygon(points, fill)
 			draw_polyline(points, BORDER, 1.5, false)
-
 	_draw_battles()
 	_draw_legend()
 
@@ -131,11 +135,13 @@ func _draw_battles() -> void:
 		var finish := _country_center(str(battle.get("target", "")))
 		if start == Vector2.ZERO or finish == Vector2.ZERO:
 			continue
-		draw_line(start, finish, Color("#f5d36b"), 3.0, true)
+		var attacker_owner := int(battle.get("attacker_owner", 0))
+		var route_color := Color("#f5d36b") if attacker_owner == 0 else Color("#ed806e")
+		draw_line(start, finish, route_color, 3.0, true)
 		var progress := clampf(float(battle.get("elapsed", 0.0)) / maxf(0.1, float(battle.get("duration", 9.0))), 0.0, 1.0)
 		var marker := start.lerp(finish, progress)
 		draw_circle(marker, 5.0, Color("#fff0a6"))
-		draw_circle(marker, 2.0, Color("#b94b3e"))
+		draw_circle(marker, 2.0, route_color)
 
 func _draw_legend() -> void:
 	var y := size.y - 15.0
@@ -147,10 +153,63 @@ func _draw_legend() -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(187, y), "SELECTED", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("#f4f0d8"))
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		_pick_country(event.position)
-	elif event is InputEventScreenTouch and event.pressed:
-		_pick_country(event.position)
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
+			_zoom_at(event.position, 1.15)
+			accept_event()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
+			_zoom_at(event.position, 1.0 / 1.15)
+			accept_event()
+		elif event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				pointer_down = true
+				dragging = false
+				drag_distance = 0.0
+				last_pointer = event.position
+			else:
+				pointer_down = false
+				if not dragging:
+					_pick_country(event.position)
+				dragging = false
+	elif event is InputEventMouseMotion and pointer_down:
+		_apply_drag(event.position)
+	elif event is InputEventScreenTouch:
+		if event.pressed:
+			pointer_down = true
+			dragging = false
+			drag_distance = 0.0
+			last_pointer = event.position
+		else:
+			pointer_down = false
+			if not dragging:
+				_pick_country(event.position)
+			dragging = false
+	elif event is InputEventScreenDrag:
+		_apply_drag(event.position)
+
+func _apply_drag(position: Vector2) -> void:
+	var movement := position - last_pointer
+	drag_distance += movement.length()
+	if drag_distance > 7.0:
+		dragging = true
+	if dragging:
+		pan += movement
+		pan.x = clampf(pan.x, -size.x * zoom, size.x * zoom)
+		pan.y = clampf(pan.y, -size.y * zoom, size.y * zoom)
+		queue_redraw()
+	last_pointer = position
+
+func _zoom_at(point: Vector2, factor: float) -> void:
+	var previous_zoom := zoom
+	zoom = clampf(zoom * factor, 1.0, 4.5)
+	if is_equal_approx(previous_zoom, zoom):
+		return
+	var center := size * 0.5
+	var relative := point - center - pan
+	pan = point - center - relative * (zoom / previous_zoom)
+	pan.x = clampf(pan.x, -size.x * zoom, size.x * zoom)
+	pan.y = clampf(pan.y, -size.y * zoom, size.y * zoom)
+	queue_redraw()
 
 func _pick_country(point: Vector2) -> void:
 	for feature in features:
