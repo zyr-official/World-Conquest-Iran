@@ -5,10 +5,10 @@ This repository currently contains an early playable prototype and foundational 
 ## Core campaign
 - [x] Godot 4 project configuration
 - [x] First territory selection and conquest prototype
-- [x] Initial country database (24 entries; not a complete geographic map)
+- [x] Full country database (176 entries)
 - [x] AI turn decision foundation
 - [x] Save/load utility foundation
-- [x] World map with simplified Natural Earth country outlines (176 countries)\n- [x] Tap-to-select the 24 currently playable countries on the map\n- [ ] Higher-resolution borders and full playable country database
+- [x] World map with simplified Natural Earth country outlines (176 countries)\n- [x] Tap-to-select the 24 currently playable countries on the map\n- [x] Full 176-country campaign database\n- [x] Approximate land-border adjacency generated from shared map edges\n- [x] Capital city data for countries with source records\n- [x] Start a new campaign as any mapped country\n- [ ] Higher-resolution borders and improved capital coverage
 - [ ] Country selection and campaign setup
 - [ ] Full economy, population, stability and research simulation
 - [ ] Diplomacy, alliances, treaties and peace negotiations
