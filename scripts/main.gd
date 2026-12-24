@@ -61,6 +61,8 @@ var daily_challenge_completed := false
 var daily_challenge_date := ""
 var daily_challenge_rule := ""
 var daily_challenge_streak := 0
+var historical_campaigns: Array[Dictionary] = []
+var active_historical_campaign := ""
 var daily_last_completed_date := ""
 const DAILY_CHALLENGE_GOAL := 8
 const COASTAL_COUNTRIES := {"IRN": true, "USA": true, "CAN": true, "MEX": true, "BRA": true, "ARG": true, "CHL": true, "PER": true, "COL": true, "VEN": true, "GBR": true, "FRA": true, "ESP": true, "PRT": true, "ITA": true, "DEU": true, "NLD": true, "BEL": true, "NOR": true, "SWE": true, "FIN": true, "DNK": true, "POL": true, "UKR": true, "RUS": true, "TUR": true, "GRC": true, "EGY": true, "LBY": true, "TUN": true, "DZA": true, "MAR": true, "MRT": true, "SEN": true, "GHA": true, "CIV": true, "NGA": true, "CMR": true, "GAB": true, "AGO": true, "NAM": true, "ZAF": true, "MOZ": true, "TZA": true, "KEN": true, "SOM": true, "ERI": true, "DJI": true, "SDN": true, "SAU": true, "YEM": true, "OMN": true, "PAK": true, "IND": true, "BGD": true, "MMR": true, "THA": true, "KHM": true, "VNM": true, "MYS": true, "SGP": true, "IDN": true, "PHL": true, "CHN": true, "PRK": true, "KOR": true, "JPN": true, "AUS": true, "NZL": true, "PNG": true, "FJI": true, "CUB": true, "HTI": true, "DOM": true, "JAM": true, "ISL": true, "IRL": true, "HRV": true, "ALB": true, "MNE": true, "EST": true, "LVA": true, "LTU": true, "GEO": true, "AZE": true, "KWT": true, "QAT": true, "BHR": true, "IRQ": true, "ISR": true, "LBN": true, "SYR": true, "JOR": true}
@@ -74,6 +76,7 @@ const RESEARCH_NAMES := {"weapons": "تسلیحات", "defense": "دفاع", "lo
 func _ready() -> void:
 	rng.randomize()
 	_load_country_data()
+	_load_historical_campaigns()
 	_build_ui()
 	if not _country(selected_id).is_empty():
 		_select_country(selected_id)
@@ -122,6 +125,57 @@ func _load_country_data() -> void:
 			c["ruins"] = bool(c.get("ruins", false))
 			countries.append(c)
 
+func _load_historical_campaigns() -> void:
+	var file := FileAccess.open("res://data/campaigns.json", FileAccess.READ)
+	if file == null:
+		push_error("Historical campaign data is missing")
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if parsed is Dictionary and parsed.get("campaigns") is Array:
+		historical_campaigns.clear()
+		for item in parsed["campaigns"]:
+			if item is Dictionary:
+				historical_campaigns.append(item)
+
+func _show_historical_campaign_menu() -> void:
+	if historical_campaigns.is_empty():
+		_set_status("داده کمپین‌ها بارگذاری نشده است.")
+		return
+	var menu := PopupMenu.new()
+	for i in range(historical_campaigns.size()):
+		var scenario: Dictionary = historical_campaigns[i]
+		menu.add_item("%s (%s)" % [str(scenario.get("name", "Campaign")), str(scenario.get("year", ""))], i)
+	menu.id_pressed.connect(_start_historical_campaign)
+	add_child(menu)
+	menu.popup_centered(Vector2i(330, mini(420, historical_campaigns.size() * 42 + 20)))
+
+func _start_historical_campaign(index: int) -> void:
+	if index < 0 or index >= historical_campaigns.size():
+		return
+	var scenario: Dictionary = historical_campaigns[index]
+	var start_id := str(scenario.get("player_start", "IRN"))
+	if _country(start_id).is_empty():
+		_set_status("کشور شروع سناریو در نقشه نیست.")
+		return
+	selected_id = start_id
+	_start_with_selected_country()
+	active_historical_campaign = str(scenario.get("id", ""))
+	var start_country := _country(start_id)
+	start_country["troops"] = int(scenario.get("starting_troops", start_country.get("troops", 60)))
+	gold = int(scenario.get("starting_gold", gold))
+	if str(scenario.get("modifier", "")) == "short_truce":
+		ceasefire_remaining = 10.0
+	elif str(scenario.get("modifier", "")) == "low_resources":
+		manpower = 65
+	elif str(scenario.get("modifier", "")) == "strong_enemies":
+		for target_id in scenario.get("target_countries", []):
+			var target := _country(str(target_id))
+			if not target.is_empty():
+				target["troops"] = int(target.get("troops", 0)) + 40
+	_log_event("کمپین تاریخی %s آغاز شد." % str(scenario.get("name", "")))
+	_set_status("کمپین %s آغاز شد. هدف: %s" % [str(scenario.get("name", "")), str(scenario.get("objective", ""))])
+	_refresh()
 func _build_ui() -> void:
 	# Full-screen strategy layout: compact resource HUD, playable map, command dock.
 	var background := ColorRect.new()
@@ -283,6 +337,7 @@ func _build_ui() -> void:
 	_add_action(system_tab, "پیروزی ۶۰٪", func() -> void: _set_victory_threshold(0.6))
 	_add_action(system_tab, "پیروزی ۷۵٪", func() -> void: _set_victory_threshold(0.75))
 	_add_action(system_tab, "چالش روزانه", _start_daily_challenge)
+	_add_action(system_tab, "کمپین تاریخی", _show_historical_campaign_menu)
 
 	var construction_tab := GridContainer.new()
 	construction_tab.name = "ساخت‌وساز"
@@ -507,6 +562,7 @@ func _start_with_selected_country() -> void:
 	active_battles.clear()
 	active_reclaims.clear()
 	campaign_won = false
+	active_historical_campaign = ""
 	daily_challenge_active = false
 	daily_challenge_rule = ""
 	diplomacy.clear()
@@ -927,6 +983,27 @@ func _check_victory() -> void:
 			_complete_daily_challenge()
 	if campaign_won:
 		return
+	if not active_historical_campaign.is_empty():
+		for scenario in historical_campaigns:
+			if str(scenario.get("id", "")) != active_historical_campaign:
+				continue
+			var objective_complete := true
+			for target_id in scenario.get("target_countries", []):
+				var objective_country := _country(str(target_id))
+				if objective_country.is_empty() or int(objective_country.get("owner", 1)) != 0:
+					objective_complete = false
+					break
+			if objective_complete:
+				campaign_won = true
+				_award_progress(200)
+				var campaign_medal := "فاتح تاریخ: " + str(scenario.get("name", ""))
+				if not medals.has(campaign_medal):
+					medals.append(campaign_medal)
+				_log_event("هدف کمپین تاریخی %s تکمیل شد." % str(scenario.get("name", "")))
+				_set_status("پیروزی در کمپین %s!" % str(scenario.get("name", "")))
+				return
+			_set_status("هدف کمپین %s: %s" % [str(scenario.get("name", "")), str(scenario.get("objective", ""))])
+			return
 	var owned := 0
 	for country in countries:
 		if int(country.get("owner", 1)) == 0:
@@ -1390,7 +1467,7 @@ func _run_ai_realtime() -> void:
 	_refresh()
 
 func _save_game() -> void:
-	var state := {"gold": gold, "manpower": manpower, "turn": turn, "selected_id": selected_id, "countries": countries, "active_battles": active_battles, "ceasefire_remaining": ceasefire_remaining, "diplomacy": diplomacy, "diplomacy_turns": diplomacy_turns, "research_points": research_points, "technology_level": technology_level, "research_levels": research_levels, "event_log": event_log, "experience": experience, "player_rank": player_rank, "medals": medals, "active_reclaims": active_reclaims, "victory_threshold": victory_threshold, "campaign_won": campaign_won, "daily_challenge_active": daily_challenge_active, "daily_challenge_completed": daily_challenge_completed, "daily_challenge_date": daily_challenge_date, "daily_challenge_rule": daily_challenge_rule, "daily_challenge_streak": daily_challenge_streak, "daily_last_completed_date": daily_last_completed_date}
+	var state := {"gold": gold, "manpower": manpower, "turn": turn, "selected_id": selected_id, "countries": countries, "active_battles": active_battles, "ceasefire_remaining": ceasefire_remaining, "diplomacy": diplomacy, "diplomacy_turns": diplomacy_turns, "research_points": research_points, "technology_level": technology_level, "research_levels": research_levels, "event_log": event_log, "experience": experience, "player_rank": player_rank, "medals": medals, "active_reclaims": active_reclaims, "victory_threshold": victory_threshold, "campaign_won": campaign_won, "daily_challenge_active": daily_challenge_active, "daily_challenge_completed": daily_challenge_completed, "daily_challenge_date": daily_challenge_date, "daily_challenge_rule": daily_challenge_rule, "daily_challenge_streak": daily_challenge_streak, "daily_last_completed_date": daily_last_completed_date, "active_historical_campaign": active_historical_campaign}
 	var result: Error = SaveManager.save_campaign(state)
 	_set_status("بازی ذخیره شد." if result == OK else "ذخیره بازی ناموفق بود.")
 
@@ -1440,6 +1517,7 @@ func _load_game() -> void:
 	daily_challenge_rule = str(state.get("daily_challenge_rule", ""))
 	daily_challenge_streak = int(state.get("daily_challenge_streak", 0))
 	daily_last_completed_date = str(state.get("daily_last_completed_date", ""))
+	active_historical_campaign = str(state.get("active_historical_campaign", ""))
 	_set_status("ذخیره بازی بارگذاری شد.")
 	_select_country(selected_id)
 	_refresh()
