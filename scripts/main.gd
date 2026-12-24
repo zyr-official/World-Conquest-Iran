@@ -903,6 +903,7 @@ func _complete_daily_challenge() -> void:
 	daily_challenge_streak = daily_challenge_streak + 1 if daily_last_completed_date == yesterday_key else 1
 	daily_last_completed_date = daily_challenge_date
 	_log_event("چالش روزانه کامل شد؛ ۲۰۰ طلا و ۱۰۰ XP جایزه گرفتی. زنجیره: %d روز." % daily_challenge_streak)
+	_save_game()
 	_set_status("چالش روزانه کامل شد! ۲۰۰ طلا، ۱۰۰ XP و مدال ویژه دریافت کردی.")
 	_refresh()
 
@@ -1138,7 +1139,7 @@ func _begin_reclaim(country_id: String) -> void:
 		_set_status("برای بازپس‌گیری ویرانه باید قلمرو هم‌مرز خودت را داشته باشی.")
 		return
 	var duration := rng.randf_range(5.0, 15.0)
-	active_reclaims.append({"target": country_id, "elapsed": 0.0, "duration": duration})
+	active_reclaims.append({"target": country_id, "owner": 0, "elapsed": 0.0, "duration": duration})
 	_set_status("عملیات بازپس‌گیری %s آغاز شد؛ %.0f ثانیه زمان می‌برد." % [target.get("name", country_id), duration])
 
 func _update_reclaims() -> void:
@@ -1148,14 +1149,18 @@ func _update_reclaims() -> void:
 		if float(reclaim.get("elapsed", 0.0)) < float(reclaim.get("duration", 5.0)):
 			continue
 		var target := _country(str(reclaim.get("target", "")))
+		var reclaim_owner := int(reclaim.get("owner", 0))
 		if not target.is_empty() and bool(target.get("ruins", false)):
 			target["ruins"] = false
-			target["owner"] = 0
+			target["owner"] = reclaim_owner
 			target["troops"] = 5
 			target["stability"] = 35
-			_award_progress(10)
-			_log_event("ویرانه %s بازپس‌گیری شد." % target.get("name", reclaim.get("target", "")))
-			_set_status("منطقه %s دوباره به قلمرو تو برگشت." % target.get("name", reclaim.get("target", "")))
+			if reclaim_owner == 0:
+				_award_progress(10)
+				_log_event("ویرانه %s بازپس‌گیری شد." % target.get("name", reclaim.get("target", "")))
+				_set_status("منطقه %s دوباره به قلمرو تو برگشت." % target.get("name", reclaim.get("target", "")))
+			else:
+				_log_event("رقبا ویرانه %s را بازپس‌گیری کردند." % target.get("name", reclaim.get("target", "")))
 		active_reclaims.remove_at(i)
 		_refresh()
 
@@ -1308,7 +1313,31 @@ func _run_ai_turns() -> void:
 			country["gold"] = treasury - RECRUIT_COST
 			country["troops"] = int(country.get("troops", 0)) + RECRUIT_AMOUNT
 
+
+func _run_ai_reclaims() -> void:
+	for ruined in countries:
+		if not bool(ruined.get("ruins", false)):
+			continue
+		var ruined_id := str(ruined.get("id", ""))
+		var already_claimed := false
+		for reclaim in active_reclaims:
+			if str(reclaim.get("target", "")) == ruined_id:
+				already_claimed = true
+				break
+		if already_claimed:
+			continue
+		var adjacent_ai := false
+		for neighbor in countries:
+			if int(neighbor.get("owner", 1)) == 1 and ruined_id in neighbor.get("neighbors", []):
+				adjacent_ai = true
+				break
+		if adjacent_ai:
+			active_reclaims.append({"target": ruined_id, "owner": 1, "elapsed": 0.0, "duration": rng.randf_range(1.0, 2.0)})
+			_log_event("نیروهای رقیب برای بازپس‌گیری ویرانه %s اقدام کردند." % ruined.get("name", ruined_id))
+			break
+
 func _run_ai_realtime() -> void:
+	_run_ai_reclaims()
 	if active_battles.size() >= 3:
 		return
 	var candidates: Array[Dictionary] = []
