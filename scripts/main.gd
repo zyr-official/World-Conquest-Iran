@@ -13,6 +13,8 @@ const ECONOMY_COST := 100
 const ECONOMY_INCOME_GAIN := 3
 const FORTIFY_COST := 80
 const FORTIFY_AMOUNT := 20
+const BATTLE_DURATION := 9.0
+const START_CEASEFIRE := 25.0
 
 var gold := 180
 var manpower := 120
@@ -26,6 +28,12 @@ var turn_label: Label
 var info_label: Label
 var status_label: Label
 var rng := RandomNumberGenerator.new()
+var active_battles: Array[Dictionary] = []
+var battle_clock := 0.0
+var ceasefire_remaining := START_CEASEFIRE
+var attack_force_ratio := 0.65
+var battle_label: Label
+var attack_force_slider: HSlider
 
 func _ready() -> void:
 	rng.randomize()
@@ -36,6 +44,15 @@ func _ready() -> void:
 	elif not countries.is_empty():
 		_select_country(str(countries[0].get("id", "")))
 	_refresh()
+
+func _process(delta: float) -> void:
+	if ceasefire_remaining > 0.0:
+		ceasefire_remaining = maxf(0.0, ceasefire_remaining - delta)
+	battle_clock += delta
+	if battle_clock >= 0.25:
+		battle_clock = 0.0
+		_update_battles()
+		_update_battle_display()
 
 func _load_country_data() -> void:
 	var file := FileAccess.open(COUNTRY_DATA, FileAccess.READ)
@@ -139,7 +156,27 @@ func _build_ui() -> void:
 	_add_action(actions, "استخدام ۱۰ سرباز • ۵۰ طلا", _recruit)
 	_add_action(actions, "توسعه اقتصاد • ۱۰۰ طلا", _upgrade_economy)
 	_add_action(actions, "تقویت دفاع • ۸۰ طلا", _fortify)
-	_add_action(actions, "حمله به قلمرو انتخابی", _attack)
+	_add_action(actions, "اعزام ارتش به قلمرو انتخابی", _attack)
+	var force_caption := Label.new()
+	force_caption.text = "درصد نیروی اعزامی: ۶۵٪"
+	force_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	force_caption.add_theme_color_override("font_color", TEXT)
+	root.add_child(force_caption)
+	attack_force_slider = HSlider.new()
+	attack_force_slider.min_value = 0.2
+	attack_force_slider.max_value = 0.9
+	attack_force_slider.step = 0.05
+	attack_force_slider.value = attack_force_ratio
+	attack_force_slider.value_changed.connect(func(value: float) -> void:
+		attack_force_ratio = value
+		force_caption.text = "درصد نیروی اعزامی: %d%%" % int(round(value * 100.0))
+	)
+	root.add_child(attack_force_slider)
+	battle_label = Label.new()
+	battle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	battle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	battle_label.add_theme_color_override("font_color", ACCENT)
+	root.add_child(battle_label)
 	_add_action(actions, "پایان نوبت", _end_turn)
 	_add_action(actions, "ذخیره بازی", _save_game)
 	_add_action(actions, "بارگذاری بازی", _load_game)
@@ -251,7 +288,9 @@ func _start_with_selected_country() -> void:
 	gold = max(150, int(chosen.get("income", 10)) * 8)
 	manpower = 120
 	turn = 1
-	_set_status("کارزار جدید با کشور %s آغاز شد." % str(chosen.get("name", selected_id)))
+	active_battles.clear()
+	ceasefire_remaining = START_CEASEFIRE
+	_set_status("کارزار جدید با کشور %s آغاز شد؛ آتش‌بس ۲۵ ثانیه‌ای برقرار است." % str(chosen.get("name", selected_id)))
 	_select_country(selected_id)
 
 func _recruit() -> void:
@@ -302,33 +341,96 @@ func _attack() -> void:
 	if target.is_empty() or int(target.get("owner", 1)) == 0:
 		_set_status("یک قلمرو دشمن را انتخاب کن.")
 		return
-	var adjacent := false
-	var army := 0
-	for country in countries:
-		if int(country.get("owner", 1)) == 0:
-			army += int(country.get("troops", 0))
-			if str(country.get("id", "")) in target.get("neighbors", []):
-				adjacent = true
-	if not adjacent:
-		_set_status("این قلمرو با مرز زمینی به قلمرو تو متصل نیست.")
+	if ceasefire_remaining > 0.0:
+		_set_status("آتش‌بس آغاز بازی فعال است؛ %.0f ثانیه دیگر." % ceil(ceasefire_remaining))
 		return
-	var defense := int(target.get("troops", 0))
-	if army < defense + 20:
-		_set_status("نیروی کافی نیست؛ ارتش تو %d و نیروی لازم %d است." % [army, defense + 20])
-		return
-	var loss := int(ceil(float(defense) * 0.45))
-	var owned: Array[Dictionary] = []
+	for battle in active_battles:
+		if str(battle.get("target", "")) == selected_id:
+			_set_status("در حال حاضر برای این کشور نبردی جریان دارد.")
+			return
+	var source: Dictionary = {}
 	for country in countries:
-		if int(country.get("owner", 1)) == 0:
-			owned.append(country)
-	var per_country := int(ceil(float(loss) / max(1, owned.size())))
-	for country in owned:
-		country["troops"] = max(1, int(country.get("troops", 0)) - per_country)
-	target["owner"] = 0
-	target["troops"] = max(8, int((army - loss) / max(1, owned.size() + 1)))
-	target["stability"] = 45
-	_set_status("قلمرو %s تصرف شد؛ ثبات آن پایین است." % target.get("name", selected_id))
-	_select_country(selected_id)
+		if int(country.get("owner", 1)) != 0:
+			continue
+		if str(country.get("id", "")) not in target.get("neighbors", []):
+			continue
+		if int(country.get("troops", 0)) > int(source.get("troops", -1)):
+			source = country
+	if source.is_empty():
+		_set_status("برای حمله باید یک قلمرو خودت را انتخاب کنی که با دشمن مرز دارد.")
+		return
+	var available := int(source.get("troops", 0))
+	var committed := int(floor(float(available) * attack_force_ratio))
+	if committed < 5:
+		_set_status("نیروی کافی برای اعزام وجود ندارد.")
+		return
+	source["troops"] = available - committed
+	active_battles.append({
+		"source": str(source.get("id", "")),
+		"target": selected_id,
+		"troops": committed,
+		"elapsed": 0.0,
+		"duration": BATTLE_DURATION
+	})
+	_set_status("ارتش %d نفره از %s به سمت %s حرکت کرد." % [
+		committed, str(source.get("name", "")), str(target.get("name", selected_id))
+	])
+	_refresh()
+
+func _update_battles() -> void:
+	for i in range(active_battles.size() - 1, -1, -1):
+		var battle: Dictionary = active_battles[i]
+		battle["elapsed"] = float(battle.get("elapsed", 0.0)) + 0.25
+		var target := _country(str(battle.get("target", "")))
+		var source := _country(str(battle.get("source", "")))
+		if target.is_empty() or source.is_empty() or int(target.get("owner", 1)) == 0:
+			if not source.is_empty():
+				source["troops"] = int(source.get("troops", 0)) + int(battle.get("troops", 0))
+			active_battles.remove_at(i)
+			continue
+		if float(battle.get("elapsed", 0.0)) < float(battle.get("duration", BATTLE_DURATION)):
+			continue
+		var attackers := int(battle.get("troops", 0))
+		var defenders := int(target.get("troops", 0))
+		if attackers > defenders:
+			var survivors := max(5, attackers - int(ceil(float(defenders) * 0.65)))
+			target["owner"] = 0
+			target["troops"] = survivors
+			target["stability"] = 45
+			_set_status("پیروزی! %s تصرف شد؛ %d سرباز باقی ماند." % [
+				str(target.get("name", battle.get("target", ""))), survivors
+			])
+		else:
+			var defender_losses := min(defenders, int(ceil(float(attackers) * 0.55)))
+			target["troops"] = max(1, defenders - defender_losses)
+			_set_status("حمله به %s دفع شد؛ مدافعان %d نیرو از دست دادند." % [
+				str(target.get("name", battle.get("target", ""))), defender_losses
+			])
+		active_battles.remove_at(i)
+		_refresh()
+
+func _update_battle_display() -> void:
+	if battle_label == null:
+		return
+	var lines: PackedStringArray = []
+	if ceasefire_remaining > 0.0:
+		lines.append("آتش‌بس آغاز بازی: %d ثانیه" % int(ceil(ceasefire_remaining)))
+	if active_battles.is_empty():
+		lines.append("نبرد فعالی وجود ندارد")
+	else:
+		for battle in active_battles:
+			var target := _country(str(battle.get("target", "")))
+			var elapsed := float(battle.get("elapsed", 0.0))
+			var duration := float(battle.get("duration", BATTLE_DURATION))
+			var progress := int(clampf(elapsed / duration, 0.0, 1.0) * 100.0)
+			lines.append("درگیری با %s • پیشرفت %d%% • مهاجمان %d" % [
+				str(target.get("name", battle.get("target", ""))),
+				progress, int(battle.get("troops", 0))
+			])
+	battle_label.text = "\n".join(lines)
+	if world_map != null:
+		world_map.set_battles(active_battles)
+
 
 func _end_turn() -> void:
 	turn += 1
@@ -376,7 +478,7 @@ func _run_ai_turns() -> void:
 			country["troops"] = max(5, int(int(country.get("troops", 0)) * 0.55))
 
 func _save_game() -> void:
-	var state := {"gold": gold, "manpower": manpower, "turn": turn, "selected_id": selected_id, "countries": countries}
+	var state := {"gold": gold, "manpower": manpower, "turn": turn, "selected_id": selected_id, "countries": countries, "active_battles": active_battles, "ceasefire_remaining": ceasefire_remaining}
 	var result: Error = SaveManager.save_campaign(state)
 	_set_status("بازی ذخیره شد." if result == OK else "ذخیره بازی ناموفق بود.")
 
@@ -395,6 +497,13 @@ func _load_game() -> void:
 		for item in saved:
 			if item is Dictionary:
 				countries.append(item)
+	active_battles.clear()
+	var saved_battles: Variant = state.get("active_battles", [])
+	if saved_battles is Array:
+		for item in saved_battles:
+			if item is Dictionary:
+				active_battles.append(item)
+	ceasefire_remaining = float(state.get("ceasefire_remaining", 0.0))
 	_set_status("ذخیره بازی بارگذاری شد.")
 	_select_country(selected_id)
 	_refresh()
@@ -414,6 +523,8 @@ func _refresh() -> void:
 	turn_label.text = "نوبت %d" % turn
 	if world_map != null:
 		world_map.set_campaign_state(countries, selected_id)
+		world_map.set_battles(active_battles)
+	_update_battle_display()
 	if not _country(selected_id).is_empty() and info_label != null:
 		var current := _country(selected_id)
 		var owner_name := "بازیکن" if int(current.get("owner", 1)) == 0 else "رقیب"
