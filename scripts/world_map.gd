@@ -188,10 +188,16 @@ func _draw_pixel_ocean() -> void:
 	var tile := 16.0
 	for y in range(0, int(size.y / tile) + 1):
 		for x in range(0, int(size.x / tile) + 1):
-			var seed_value := (x * 17 + y * 31) % 9
+			var seed_value := (x * 17 + y * 31) % 11
+			var origin := Vector2(x * tile, y * tile)
 			if seed_value == 0 or seed_value == 4:
 				var shade := WATER_LIGHT if seed_value == 0 else WATER_DARK
-				draw_rect(Rect2(Vector2(x * tile, y * tile), Vector2(tile, tile)), shade)
+				draw_rect(Rect2(origin, Vector2(tile, tile)), shade)
+			if seed_value == 1 or seed_value == 5 or seed_value == 8:
+				var wave_y := 3.0 + float((x + y) % 3) * 4.0
+				var wave_color := Color("#4b8190") if seed_value != 8 else Color("#244b65")
+				draw_rect(Rect2(origin + Vector2(2, wave_y), Vector2(7, 2)), wave_color)
+				draw_rect(Rect2(origin + Vector2(10, wave_y + 3), Vector2(4, 2)), wave_color.lightened(0.08))
 
 func _draw_pixel_terrain(polygon: PackedVector2Array, base: Color, country_id: String) -> void:
 	if polygon.size() < 3:
