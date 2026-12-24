@@ -175,6 +175,7 @@ func _draw() -> void:
 			draw_colored_polygon(points, fill, PackedVector2Array(), null, true, false)
 			_draw_pixel_terrain(points, fill, id)
 			draw_polyline(points, BORDER, 3.0, false)
+	_draw_infrastructure_details()
 	_draw_country_labels()
 	_draw_capital_markers()
 	_draw_building_markers()
@@ -215,6 +216,34 @@ func _draw_pixel_terrain(polygon: PackedVector2Array, base: Color, country_id: S
 			draw_rect(Rect2(Vector2(gx, gy) * TERRAIN_TILE, Vector2(TERRAIN_TILE, TERRAIN_TILE)), tile_color)
 			if variation == 5:
 				draw_rect(Rect2(Vector2(gx, gy) * TERRAIN_TILE + Vector2(2, 2), Vector2(3, 3)), base.lightened(0.18))
+
+func _draw_infrastructure_details() -> void:
+	for country_id in country_details.keys():
+		var details: Dictionary = country_details[country_id]
+		var center := _country_center(str(country_id))
+		if center == Vector2.ZERO or not Rect2(Vector2.ZERO, size).has_point(center):
+			continue
+		var city_level := int(details.get("city", 0))
+		var factory_level := int(details.get("factory", 0))
+		var port_level := int(details.get("port", 0))
+		if zoom >= 1.45 and (city_level > 0 or factory_level > 0):
+			var road_end := center + Vector2(25.0 + float(city_level) * 3.0, 19.0)
+			var road_steps := 7
+			for step in range(road_steps):
+				var t := float(step) / float(road_steps - 1)
+				var point := center.lerp(road_end, t)
+				var snapped := Vector2(round(point.x / 4.0) * 4.0, round(point.y / 4.0) * 4.0)
+				draw_rect(Rect2(snapped - Vector2(3, 3), Vector2(8, 8)), Color("#403b35"))
+				draw_rect(Rect2(snapped - Vector2(1, 1), Vector2(4, 4)), Color("#b69a70"))
+		if port_level > 0 and zoom >= 1.15:
+			var dock := center + Vector2(-27.0, 25.0)
+			var snapped_dock := Vector2(round(dock.x / 4.0) * 4.0, round(dock.y / 4.0) * 4.0)
+			draw_rect(Rect2(snapped_dock - Vector2(5, 2), Vector2(26, 10)), Color("#263b42"))
+			draw_rect(Rect2(snapped_dock - Vector2(3, 1), Vector2(22, 6)), Color("#b58b57"))
+			draw_rect(Rect2(snapped_dock + Vector2(1, -5), Vector2(3, 7)), Color("#e0c17a"))
+			draw_rect(Rect2(snapped_dock + Vector2(12, -5), Vector2(3, 7)), Color("#e0c17a"))
+			if int(details.get("ships", 0)) > 0:
+				draw_texture_rect(PIXEL_ART.naval_icon("warship"), Rect2(snapped_dock + Vector2(7, -17), Vector2(16, 16)), false)
 
 func _draw_building_markers() -> void:
 	var font := ThemeDB.fallback_font
