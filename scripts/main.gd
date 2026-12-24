@@ -514,11 +514,14 @@ func _pixel_style(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
 	style.set_corner_radius_all(0)
-	style.border_width_left = 2
-	style.border_width_top = 2
-	style.border_width_right = 2
-	style.border_width_bottom = 2
-	style.border_color = Color("#0b141d")
+	style.border_width_left = 3
+	style.border_width_top = 3
+	style.border_width_right = 3
+	style.border_width_bottom = 3
+	style.border_color = Color("#8d693b")
+	style.shadow_color = Color("#100d0b")
+	style.shadow_size = 3
+	style.shadow_offset = Vector2(2, 2)
 	style.content_margin_left = 8
 	style.content_margin_right = 8
 	style.content_margin_top = 6
