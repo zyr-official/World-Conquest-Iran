@@ -1,18 +1,1131 @@
 {
-  "version": 1,
+  "version": 2,
+  "source": "Natural Earth 1:110m Admin 0",
   "countries": [
     {
-      "id": "IRN",
-      "name": "ایران",
-      "continent": "Asia",
-      "capital": "تهران",
-      "income": 24,
-      "army": 120,
+      "id": "FJI",
+      "name": "فیجی",
+      "continent": "اقیانوسیه",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": []
+    },
+    {
+      "id": "TZA",
+      "name": "تانزانیا",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
       "neighbors": [
-        "IRQ",
-        "TUR",
+        "KEN",
+        "MOZ",
+        "MWI",
+        "ZMB",
+        "COD",
+        "BDI",
+        "RWA",
+        "UGA"
+      ]
+    },
+    {
+      "id": "SAH",
+      "name": "صحرای غربی",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": [
+        "DZA",
+        "MRT",
+        "MAR"
+      ]
+    },
+    {
+      "id": "CAN",
+      "name": "کانادا",
+      "continent": "North America",
+      "capital": "اتاوا",
+      "income": 25,
+      "army": 80,
+      "neighbors": [
+        "USA"
+      ]
+    },
+    {
+      "id": "USA",
+      "name": "آمریکا",
+      "continent": "North America",
+      "capital": "واشینگتن",
+      "income": 40,
+      "army": 200,
+      "neighbors": [
+        "CAN",
+        "MEX"
+      ]
+    },
+    {
+      "id": "KAZ",
+      "name": "قزاقستان",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "CHN",
+        "KGZ",
+        "UZB",
+        "TKM",
+        "RUS"
+      ]
+    },
+    {
+      "id": "UZB",
+      "name": "ازبکستان",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "KAZ",
+        "KGZ",
+        "TJK",
         "AFG",
-        "PAK"
+        "TKM"
+      ]
+    },
+    {
+      "id": "PNG",
+      "name": "پاپوآ گینه نو",
+      "continent": "اقیانوسیه",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "IDN"
+      ]
+    },
+    {
+      "id": "IDN",
+      "name": "اندونزی",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 14,
+      "army": 90,
+      "neighbors": [
+        "PNG",
+        "TLS",
+        "MYS"
+      ]
+    },
+    {
+      "id": "ARG",
+      "name": "آرژانتین",
+      "continent": "South America",
+      "capital": "بوئنوس‌آیرس",
+      "income": 16,
+      "army": 65,
+      "neighbors": [
+        "BRA"
+      ]
+    },
+    {
+      "id": "CHL",
+      "name": "شیلی",
+      "continent": "آمریکای جنوبی",
+      "capital": "—",
+      "income": 4,
+      "army": 20,
+      "neighbors": [
+        "ARG",
+        "BOL",
+        "PER"
+      ]
+    },
+    {
+      "id": "COD",
+      "name": "جمهوری دموکراتیک کنگو",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 29,
+      "neighbors": [
+        "TZA",
+        "ZMB",
+        "AGO",
+        "COG",
+        "CAF",
+        "SDS",
+        "UGA",
+        "RWA",
+        "BDI"
+      ]
+    },
+    {
+      "id": "SOM",
+      "name": "سومالی",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "KEN",
+        "ETH",
+        "SOL"
+      ]
+    },
+    {
+      "id": "KEN",
+      "name": "کنیا",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "TZA",
+        "SOM",
+        "UGA",
+        "SDS",
+        "ETH"
+      ]
+    },
+    {
+      "id": "SDN",
+      "name": "سودان",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "CAF",
+        "TCD",
+        "LBY",
+        "EGY",
+        "ERI",
+        "ETH",
+        "SDS"
+      ]
+    },
+    {
+      "id": "TCD",
+      "name": "چاد",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "SDN",
+        "CAF",
+        "CMR",
+        "NER",
+        "LBY"
+      ]
+    },
+    {
+      "id": "HTI",
+      "name": "هائیتی",
+      "continent": "آمریکای شمالی",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "DOM"
+      ]
+    },
+    {
+      "id": "DOM",
+      "name": "جمهوری دومینیکن",
+      "continent": "آمریکای شمالی",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "HTI"
+      ]
+    },
+    {
+      "id": "RUS",
+      "name": "روسیه",
+      "continent": "Europe",
+      "capital": "مسکو",
+      "income": 32,
+      "army": 175,
+      "neighbors": [
+        "UKR",
+        "CHN"
+      ]
+    },
+    {
+      "id": "BHS",
+      "name": "باهاما",
+      "continent": "آمریکای شمالی",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": []
+    },
+    {
+      "id": "FLK",
+      "name": "جزایر فالکلند",
+      "continent": "آمریکای جنوبی",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": []
+    },
+    {
+      "id": "NOR",
+      "name": "نروژ",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "RUS",
+        "FIN",
+        "SWE"
+      ]
+    },
+    {
+      "id": "GRL",
+      "name": "گرینلند",
+      "continent": "آمریکای شمالی",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": []
+    },
+    {
+      "id": "ATF",
+      "name": "سرزمینهای جنوبی و جنوبگانی فرانسه",
+      "continent": "اقیانوسیه",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": []
+    },
+    {
+      "id": "TLS",
+      "name": "تیمور شرقی",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": [
+        "IDN"
+      ]
+    },
+    {
+      "id": "ZAF",
+      "name": "آفریقای جنوبی",
+      "continent": "Africa",
+      "capital": "پرتوریا",
+      "income": 15,
+      "army": 60,
+      "neighbors": []
+    },
+    {
+      "id": "LSO",
+      "name": "لسوتو",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": []
+    },
+    {
+      "id": "MEX",
+      "name": "مکزیک",
+      "continent": "North America",
+      "capital": "مکزیکوسیتی",
+      "income": 18,
+      "army": 75,
+      "neighbors": [
+        "USA"
+      ]
+    },
+    {
+      "id": "URY",
+      "name": "اروگوئه",
+      "continent": "آمریکای جنوبی",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "ARG",
+        "BRA"
+      ]
+    },
+    {
+      "id": "BRA",
+      "name": "برزیل",
+      "continent": "South America",
+      "capital": "برازیلیا",
+      "income": 22,
+      "army": 100,
+      "neighbors": [
+        "ARG",
+        "FRA"
+      ]
+    },
+    {
+      "id": "BOL",
+      "name": "بولیوی",
+      "continent": "آمریکای جنوبی",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "ARG",
+        "CHL",
+        "BRA",
+        "PRY",
+        "PER"
+      ]
+    },
+    {
+      "id": "PER",
+      "name": "پرو",
+      "continent": "آمریکای جنوبی",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "CHL",
+        "BRA",
+        "BOL",
+        "ECU",
+        "COL"
+      ]
+    },
+    {
+      "id": "COL",
+      "name": "کلمبیا",
+      "continent": "آمریکای جنوبی",
+      "capital": "—",
+      "income": 4,
+      "army": 20,
+      "neighbors": [
+        "BRA",
+        "PER",
+        "ECU",
+        "PAN",
+        "VEN"
+      ]
+    },
+    {
+      "id": "PAN",
+      "name": "پاناما",
+      "continent": "آمریکای شمالی",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "COL",
+        "CRI"
+      ]
+    },
+    {
+      "id": "CRI",
+      "name": "کاستاریکا",
+      "continent": "آمریکای شمالی",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "PAN",
+        "NIC"
+      ]
+    },
+    {
+      "id": "NIC",
+      "name": "نیکاراگوئه",
+      "continent": "آمریکای شمالی",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "CRI",
+        "HND"
+      ]
+    },
+    {
+      "id": "HND",
+      "name": "هندوراس",
+      "continent": "آمریکای شمالی",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "NIC",
+        "SLV",
+        "GTM"
+      ]
+    },
+    {
+      "id": "SLV",
+      "name": "السالوادور",
+      "continent": "آمریکای شمالی",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "HND",
+        "GTM"
+      ]
+    },
+    {
+      "id": "GTM",
+      "name": "گواتمالا",
+      "continent": "آمریکای شمالی",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "MEX",
+        "HND",
+        "SLV",
+        "BLZ"
+      ]
+    },
+    {
+      "id": "BLZ",
+      "name": "بلیز",
+      "continent": "آمریکای شمالی",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": [
+        "MEX",
+        "GTM"
+      ]
+    },
+    {
+      "id": "VEN",
+      "name": "ونزوئلا",
+      "continent": "آمریکای جنوبی",
+      "capital": "—",
+      "income": 6,
+      "army": 20,
+      "neighbors": [
+        "BRA",
+        "COL",
+        "GUY"
+      ]
+    },
+    {
+      "id": "GUY",
+      "name": "گویان",
+      "continent": "آمریکای جنوبی",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": [
+        "BRA",
+        "VEN",
+        "SUR"
+      ]
+    },
+    {
+      "id": "SUR",
+      "name": "سورینام",
+      "continent": "آمریکای جنوبی",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": [
+        "BRA",
+        "GUY",
+        "FRA"
+      ]
+    },
+    {
+      "id": "FRA",
+      "name": "فرانسه",
+      "continent": "Europe",
+      "capital": "پاریس",
+      "income": 27,
+      "army": 105,
+      "neighbors": [
+        "BRA",
+        "DEU",
+        "ESP"
+      ]
+    },
+    {
+      "id": "ECU",
+      "name": "اکوادور",
+      "continent": "آمریکای جنوبی",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "PER",
+        "COL"
+      ]
+    },
+    {
+      "id": "PRI",
+      "name": "پورتوریکو",
+      "continent": "آمریکای شمالی",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": []
+    },
+    {
+      "id": "JAM",
+      "name": "جامائیکا",
+      "continent": "آمریکای شمالی",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": []
+    },
+    {
+      "id": "CUB",
+      "name": "کوبا",
+      "continent": "آمریکای شمالی",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": []
+    },
+    {
+      "id": "ZWE",
+      "name": "زیمبابوه",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "ZAF",
+        "BWA",
+        "ZMB",
+        "MOZ"
+      ]
+    },
+    {
+      "id": "BWA",
+      "name": "بوتسوانا",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "ZAF",
+        "ZWE",
+        "NAM",
+        "ZMB"
+      ]
+    },
+    {
+      "id": "NAM",
+      "name": "نامیبیا",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "ZAF",
+        "BWA",
+        "AGO",
+        "ZMB"
+      ]
+    },
+    {
+      "id": "SEN",
+      "name": "سنگال",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "MRT",
+        "MLI",
+        "GIN",
+        "GNB",
+        "GMB"
+      ]
+    },
+    {
+      "id": "MLI",
+      "name": "مالی",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "SEN",
+        "MRT",
+        "DZA",
+        "NER",
+        "BFA",
+        "CIV",
+        "GIN"
+      ]
+    },
+    {
+      "id": "MRT",
+      "name": "موریتانی",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "SAH",
+        "SEN",
+        "MLI",
+        "DZA"
+      ]
+    },
+    {
+      "id": "BEN",
+      "name": "بنین",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "TGO",
+        "BFA",
+        "NER",
+        "NGA"
+      ]
+    },
+    {
+      "id": "NER",
+      "name": "نیجر",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "TCD",
+        "MLI",
+        "BEN",
+        "CMR",
+        "NGA",
+        "BFA",
+        "DZA",
+        "LBY"
+      ]
+    },
+    {
+      "id": "NGA",
+      "name": "نیجریه",
+      "continent": "Africa",
+      "capital": "آبوجا",
+      "income": 14,
+      "army": 70,
+      "neighbors": []
+    },
+    {
+      "id": "CMR",
+      "name": "کامرون",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "TCD",
+        "NER",
+        "NGA",
+        "CAF",
+        "COG",
+        "GAB",
+        "GNQ"
+      ]
+    },
+    {
+      "id": "TGO",
+      "name": "توگو",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "BEN",
+        "GHA",
+        "BFA"
+      ]
+    },
+    {
+      "id": "GHA",
+      "name": "غنا",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "TGO",
+        "CIV",
+        "BFA"
+      ]
+    },
+    {
+      "id": "CIV",
+      "name": "ساحل عاج",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "MLI",
+        "GHA",
+        "BFA",
+        "LBR",
+        "GIN"
+      ]
+    },
+    {
+      "id": "GIN",
+      "name": "گینه",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "SEN",
+        "MLI",
+        "CIV",
+        "LBR",
+        "SLE",
+        "GNB"
+      ]
+    },
+    {
+      "id": "GNB",
+      "name": "گینه بیسائو",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "SEN",
+        "GIN"
+      ]
+    },
+    {
+      "id": "LBR",
+      "name": "لیبریا",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "CIV",
+        "GIN",
+        "SLE"
+      ]
+    },
+    {
+      "id": "SLE",
+      "name": "سیرالئون",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "GIN",
+        "LBR"
+      ]
+    },
+    {
+      "id": "BFA",
+      "name": "بورکینافاسو",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "MLI",
+        "BEN",
+        "NER",
+        "TGO",
+        "GHA",
+        "CIV"
+      ]
+    },
+    {
+      "id": "CAF",
+      "name": "جمهوری آفریقای مرکزی",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "COD",
+        "SDN",
+        "TCD",
+        "CMR",
+        "COG",
+        "SDS"
+      ]
+    },
+    {
+      "id": "COG",
+      "name": "جمهوری کنگو",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "COD",
+        "CMR",
+        "CAF",
+        "AGO",
+        "GAB"
+      ]
+    },
+    {
+      "id": "GAB",
+      "name": "گابن",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "CMR",
+        "COG",
+        "GNQ"
+      ]
+    },
+    {
+      "id": "GNQ",
+      "name": "گینه استوایی",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": [
+        "CMR",
+        "GAB"
+      ]
+    },
+    {
+      "id": "ZMB",
+      "name": "زامبیا",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "TZA",
+        "COD",
+        "ZWE",
+        "BWA",
+        "NAM",
+        "MWI",
+        "MOZ",
+        "AGO"
+      ]
+    },
+    {
+      "id": "MWI",
+      "name": "مالاوی",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "TZA",
+        "ZMB",
+        "MOZ"
+      ]
+    },
+    {
+      "id": "MOZ",
+      "name": "موزامبیک",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "TZA",
+        "ZAF",
+        "ZWE",
+        "ZMB",
+        "MWI",
+        "SWZ"
+      ]
+    },
+    {
+      "id": "SWZ",
+      "name": "اسواتینی",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": [
+        "ZAF",
+        "MOZ"
+      ]
+    },
+    {
+      "id": "AGO",
+      "name": "آنگولا",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "COD",
+        "NAM",
+        "COG",
+        "ZMB"
+      ]
+    },
+    {
+      "id": "BDI",
+      "name": "بوروندی",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "TZA",
+        "COD",
+        "RWA"
+      ]
+    },
+    {
+      "id": "ISR",
+      "name": "اسرائیل",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "JOR",
+        "PSX",
+        "EGY",
+        "LBN",
+        "SYR"
+      ]
+    },
+    {
+      "id": "LBN",
+      "name": "لبنان",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "ISR",
+        "SYR"
+      ]
+    },
+    {
+      "id": "MDG",
+      "name": "ماداگاسکار",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": []
+    },
+    {
+      "id": "PSX",
+      "name": "فلسطین",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "ISR",
+        "JOR"
+      ]
+    },
+    {
+      "id": "GMB",
+      "name": "گامبیا",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "SEN"
+      ]
+    },
+    {
+      "id": "TUN",
+      "name": "تونس",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "DZA",
+        "LBY"
+      ]
+    },
+    {
+      "id": "DZA",
+      "name": "الجزایر",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "SAH",
+        "MLI",
+        "MRT",
+        "NER",
+        "TUN",
+        "MAR",
+        "LBY"
+      ]
+    },
+    {
+      "id": "JOR",
+      "name": "اردن",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "ISR",
+        "PSX",
+        "SYR",
+        "IRQ",
+        "SAU"
+      ]
+    },
+    {
+      "id": "ARE",
+      "name": "امارات متحده عربی",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "OMN",
+        "SAU"
+      ]
+    },
+    {
+      "id": "QAT",
+      "name": "قطر",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "SAU"
+      ]
+    },
+    {
+      "id": "KWT",
+      "name": "کویت",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "SAU",
+        "IRQ"
       ]
     },
     {
@@ -23,89 +1136,138 @@
       "income": 13,
       "army": 70,
       "neighbors": [
-        "IRN",
-        "TUR",
         "SYR",
+        "TUR",
+        "IRN",
         "SAU"
       ]
     },
     {
-      "id": "TUR",
-      "name": "ترکیه",
-      "continent": "Asia",
-      "capital": "آنکارا",
-      "income": 18,
-      "army": 100,
+      "id": "OMN",
+      "name": "عمان",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
       "neighbors": [
-        "IRN",
-        "IRQ",
-        "SYR",
-        "GRC"
+        "ARE",
+        "YEM",
+        "SAU"
       ]
     },
     {
-      "id": "AFG",
-      "name": "افغانستان",
-      "continent": "Asia",
-      "capital": "کابل",
-      "income": 8,
-      "army": 45,
+      "id": "VUT",
+      "name": "وانواتو",
+      "continent": "اقیانوسیه",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": []
+    },
+    {
+      "id": "KHM",
+      "name": "کامبوج",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
       "neighbors": [
-        "IRN",
-        "PAK",
-        "CHN"
+        "THA",
+        "LAO",
+        "VNM"
       ]
     },
     {
-      "id": "PAK",
-      "name": "پاکستان",
-      "continent": "Asia",
-      "capital": "اسلام‌آباد",
-      "income": 16,
-      "army": 95,
-      "neighbors": [
-        "IRN",
-        "AFG",
-        "IND",
-        "CHN"
-      ]
-    },
-    {
-      "id": "SAU",
-      "name": "عربستان",
-      "continent": "Asia",
-      "capital": "ریاض",
-      "income": 22,
-      "army": 85,
-      "neighbors": [
-        "IRQ",
-        "EGY"
-      ]
-    },
-    {
-      "id": "SYR",
-      "name": "سوریه",
-      "continent": "Asia",
-      "capital": "دمشق",
+      "id": "THA",
+      "name": "تایلند",
+      "continent": "آسیا",
+      "capital": "—",
       "income": 7,
-      "army": 40,
+      "army": 23,
       "neighbors": [
-        "IRQ",
-        "TUR"
+        "KHM",
+        "MYS",
+        "MMR",
+        "LAO"
       ]
     },
     {
-      "id": "CHN",
-      "name": "چین",
-      "continent": "Asia",
-      "capital": "پکن",
-      "income": 35,
-      "army": 180,
+      "id": "LAO",
+      "name": "لائوس",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
       "neighbors": [
-        "AFG",
-        "PAK",
+        "KHM",
+        "THA",
+        "MMR",
+        "CHN",
+        "VNM"
+      ]
+    },
+    {
+      "id": "MMR",
+      "name": "میانمار",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "THA",
+        "LAO",
+        "BGD",
         "IND",
-        "RUS"
+        "CHN"
+      ]
+    },
+    {
+      "id": "VNM",
+      "name": "ویتنام",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 3,
+      "army": 32,
+      "neighbors": [
+        "KHM",
+        "LAO",
+        "CHN"
+      ]
+    },
+    {
+      "id": "PRK",
+      "name": "کره شمالی",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "RUS",
+        "KOR",
+        "CHN"
+      ]
+    },
+    {
+      "id": "KOR",
+      "name": "کره جنوبی",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 21,
+      "army": 20,
+      "neighbors": [
+        "PRK"
+      ]
+    },
+    {
+      "id": "MNG",
+      "name": "مغولستان",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "RUS",
+        "CHN"
       ]
     },
     {
@@ -121,15 +1283,175 @@
       ]
     },
     {
-      "id": "RUS",
-      "name": "روسیه",
-      "continent": "Europe",
-      "capital": "مسکو",
-      "income": 32,
-      "army": 175,
+      "id": "BGD",
+      "name": "بنگلادش",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 4,
+      "army": 54,
       "neighbors": [
+        "MMR",
+        "IND"
+      ]
+    },
+    {
+      "id": "BTN",
+      "name": "بوتان",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": [
+        "IND",
+        "CHN"
+      ]
+    },
+    {
+      "id": "NPL",
+      "name": "نپال",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "IND",
+        "CHN"
+      ]
+    },
+    {
+      "id": "PAK",
+      "name": "پاکستان",
+      "continent": "Asia",
+      "capital": "اسلام‌آباد",
+      "income": 16,
+      "army": 95,
+      "neighbors": [
+        "IND",
+        "IRN",
+        "AFG",
+        "CHN"
+      ]
+    },
+    {
+      "id": "AFG",
+      "name": "افغانستان",
+      "continent": "Asia",
+      "capital": "کابل",
+      "income": 8,
+      "army": 45,
+      "neighbors": [
+        "PAK",
         "CHN",
-        "UKR"
+        "IRN"
+      ]
+    },
+    {
+      "id": "TJK",
+      "name": "تاجیکستان",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "UZB",
+        "AFG",
+        "KGZ",
+        "CHN"
+      ]
+    },
+    {
+      "id": "KGZ",
+      "name": "قرقیزستان",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "KAZ",
+        "UZB",
+        "TJK",
+        "CHN"
+      ]
+    },
+    {
+      "id": "TKM",
+      "name": "ترکمنستان",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "KAZ",
+        "UZB",
+        "AFG",
+        "IRN"
+      ]
+    },
+    {
+      "id": "IRN",
+      "name": "ایران",
+      "continent": "Asia",
+      "capital": "تهران",
+      "income": 24,
+      "army": 120,
+      "neighbors": [
+        "IRQ",
+        "PAK",
+        "AFG",
+        "TUR"
+      ]
+    },
+    {
+      "id": "SYR",
+      "name": "سوریه",
+      "continent": "Asia",
+      "capital": "دمشق",
+      "income": 7,
+      "army": 40,
+      "neighbors": [
+        "IRQ",
+        "TUR"
+      ]
+    },
+    {
+      "id": "ARM",
+      "name": "ارمنستان",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "IRN",
+        "AZE",
+        "TUR",
+        "GEO"
+      ]
+    },
+    {
+      "id": "SWE",
+      "name": "سوئد",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 7,
+      "army": 20,
+      "neighbors": [
+        "NOR",
+        "FIN"
+      ]
+    },
+    {
+      "id": "BLR",
+      "name": "بلاروس",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "RUS",
+        "UKR",
+        "POL",
+        "LTU",
+        "LVA"
       ]
     },
     {
@@ -140,8 +1462,125 @@
       "income": 14,
       "army": 90,
       "neighbors": [
+        "RUS"
+      ]
+    },
+    {
+      "id": "POL",
+      "name": "لهستان",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 7,
+      "army": 20,
+      "neighbors": [
         "RUS",
-        "DEU"
+        "BLR",
+        "UKR",
+        "SVK",
+        "CZE",
+        "DEU",
+        "LTU"
+      ]
+    },
+    {
+      "id": "AUT",
+      "name": "اتریش",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 6,
+      "army": 20,
+      "neighbors": [
+        "HUN",
+        "SVN",
+        "ITA",
+        "CHE",
+        "DEU",
+        "CZE",
+        "SVK"
+      ]
+    },
+    {
+      "id": "HUN",
+      "name": "مجارستان",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "UKR",
+        "AUT",
+        "ROU",
+        "SRB",
+        "HRV",
+        "SVN",
+        "SVK"
+      ]
+    },
+    {
+      "id": "MDA",
+      "name": "مولداوی",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "UKR",
+        "ROU"
+      ]
+    },
+    {
+      "id": "ROU",
+      "name": "رومانی",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "UKR",
+        "HUN",
+        "MDA",
+        "BGR",
+        "SRB"
+      ]
+    },
+    {
+      "id": "LTU",
+      "name": "لیتوانی",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "RUS",
+        "BLR",
+        "POL",
+        "LVA"
+      ]
+    },
+    {
+      "id": "LVA",
+      "name": "لتونی",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "RUS",
+        "BLR",
+        "LTU",
+        "EST"
+      ]
+    },
+    {
+      "id": "EST",
+      "name": "استونی",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": [
+        "RUS",
+        "LVA"
       ]
     },
     {
@@ -152,19 +1591,139 @@
       "income": 28,
       "army": 110,
       "neighbors": [
-        "UKR",
         "FRA"
       ]
     },
     {
-      "id": "FRA",
-      "name": "فرانسه",
+      "id": "BGR",
+      "name": "بلغارستان",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "ROU",
+        "TUR",
+        "GRC",
+        "MKD",
+        "SRB"
+      ]
+    },
+    {
+      "id": "GRC",
+      "name": "یونان",
       "continent": "Europe",
-      "capital": "پاریس",
-      "income": 27,
-      "army": 105,
+      "capital": "آتن",
+      "income": 12,
+      "army": 65,
+      "neighbors": [
+        "TUR"
+      ]
+    },
+    {
+      "id": "TUR",
+      "name": "ترکیه",
+      "continent": "Asia",
+      "capital": "آنکارا",
+      "income": 18,
+      "army": 100,
+      "neighbors": [
+        "IRQ",
+        "IRN",
+        "SYR",
+        "GRC"
+      ]
+    },
+    {
+      "id": "ALB",
+      "name": "آلبانی",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "GRC",
+        "MNE",
+        "KOS",
+        "MKD"
+      ]
+    },
+    {
+      "id": "HRV",
+      "name": "کرواسی",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "HUN",
+        "SRB",
+        "BIH",
+        "MNE",
+        "SVN"
+      ]
+    },
+    {
+      "id": "CHE",
+      "name": "سوئیس",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 9,
+      "army": 20,
+      "neighbors": [
+        "FRA",
+        "AUT",
+        "DEU",
+        "ITA"
+      ]
+    },
+    {
+      "id": "LUX",
+      "name": "لوکزامبورگ",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 3,
+      "army": 35,
+      "neighbors": [
+        "FRA",
+        "DEU",
+        "BEL"
+      ]
+    },
+    {
+      "id": "BEL",
+      "name": "بلژیک",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 7,
+      "army": 20,
+      "neighbors": [
+        "FRA",
+        "DEU",
+        "LUX",
+        "NLD"
+      ]
+    },
+    {
+      "id": "NLD",
+      "name": "هلند",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 11,
+      "army": 20,
       "neighbors": [
         "DEU",
+        "BEL"
+      ]
+    },
+    {
+      "id": "PRT",
+      "name": "پرتغال",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
         "ESP"
       ]
     },
@@ -180,100 +1739,42 @@
       ]
     },
     {
-      "id": "GRC",
-      "name": "یونان",
-      "continent": "Europe",
-      "capital": "آتن",
-      "income": 12,
-      "army": 65,
+      "id": "IRL",
+      "name": "ایرلند",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
       "neighbors": [
-        "TUR"
+        "GBR"
       ]
     },
     {
-      "id": "EGY",
-      "name": "مصر",
-      "continent": "Africa",
-      "capital": "قاهره",
-      "income": 17,
-      "army": 90,
-      "neighbors": [
-        "SAU"
-      ]
-    },
-    {
-      "id": "NGA",
-      "name": "نیجریه",
-      "continent": "Africa",
-      "capital": "آبوجا",
-      "income": 14,
-      "army": 70,
+      "id": "NCL",
+      "name": "کالدونیای جدید",
+      "continent": "اقیانوسیه",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
       "neighbors": []
     },
     {
-      "id": "ZAF",
-      "name": "آفریقای جنوبی",
-      "continent": "Africa",
-      "capital": "پرتوریا",
-      "income": 15,
-      "army": 60,
+      "id": "SLB",
+      "name": "جزایر سلیمان",
+      "continent": "اقیانوسیه",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
       "neighbors": []
     },
     {
-      "id": "USA",
-      "name": "آمریکا",
-      "continent": "North America",
-      "capital": "واشینگتن",
-      "income": 40,
-      "army": 200,
-      "neighbors": [
-        "CAN",
-        "MEX"
-      ]
-    },
-    {
-      "id": "CAN",
-      "name": "کانادا",
-      "continent": "North America",
-      "capital": "اتاوا",
-      "income": 25,
-      "army": 80,
-      "neighbors": [
-        "USA"
-      ]
-    },
-    {
-      "id": "MEX",
-      "name": "مکزیک",
-      "continent": "North America",
-      "capital": "مکزیکوسیتی",
-      "income": 18,
-      "army": 75,
-      "neighbors": [
-        "USA"
-      ]
-    },
-    {
-      "id": "BRA",
-      "name": "برزیل",
-      "continent": "South America",
-      "capital": "برازیلیا",
-      "income": 22,
-      "army": 100,
-      "neighbors": [
-        "ARG"
-      ]
-    },
-    {
-      "id": "ARG",
-      "name": "آرژانتین",
-      "continent": "South America",
-      "capital": "بوئنوس‌آیرس",
-      "income": 16,
-      "army": 65,
-      "neighbors": [
-        "BRA"
-      ]
+      "id": "NZL",
+      "name": "نیوزیلند",
+      "continent": "اقیانوسیه",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": []
     },
     {
       "id": "AUS",
@@ -283,6 +1784,489 @@
       "income": 23,
       "army": 70,
       "neighbors": []
+    },
+    {
+      "id": "LKA",
+      "name": "سریلانکا",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": []
+    },
+    {
+      "id": "CHN",
+      "name": "چین",
+      "continent": "Asia",
+      "capital": "پکن",
+      "income": 35,
+      "army": 180,
+      "neighbors": [
+        "RUS",
+        "IND",
+        "PAK",
+        "AFG"
+      ]
+    },
+    {
+      "id": "TWN",
+      "name": "تایوان",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 14,
+      "army": 20,
+      "neighbors": []
+    },
+    {
+      "id": "ITA",
+      "name": "ایتالیا",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 25,
+      "army": 20,
+      "neighbors": [
+        "FRA",
+        "AUT",
+        "CHE",
+        "SVN"
+      ]
+    },
+    {
+      "id": "DNK",
+      "name": "دانمارک",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 4,
+      "army": 20,
+      "neighbors": [
+        "DEU"
+      ]
+    },
+    {
+      "id": "GBR",
+      "name": "بریتانیا",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 35,
+      "army": 22,
+      "neighbors": [
+        "IRL"
+      ]
+    },
+    {
+      "id": "ISL",
+      "name": "ایسلند",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": []
+    },
+    {
+      "id": "AZE",
+      "name": "جمهوری آذربایجان",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "RUS",
+        "IRN",
+        "ARM",
+        "GEO"
+      ]
+    },
+    {
+      "id": "GEO",
+      "name": "گرجستان",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "RUS",
+        "ARM",
+        "TUR",
+        "AZE"
+      ]
+    },
+    {
+      "id": "PHL",
+      "name": "فیلیپین",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 5,
+      "army": 36,
+      "neighbors": []
+    },
+    {
+      "id": "MYS",
+      "name": "مالزی",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "IDN",
+        "THA",
+        "BRN"
+      ]
+    },
+    {
+      "id": "BRN",
+      "name": "برونئی",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": [
+        "MYS"
+      ]
+    },
+    {
+      "id": "SVN",
+      "name": "اسلوونی",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "AUT",
+        "HUN",
+        "HRV",
+        "ITA"
+      ]
+    },
+    {
+      "id": "FIN",
+      "name": "فنلاند",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "RUS",
+        "NOR",
+        "SWE"
+      ]
+    },
+    {
+      "id": "SVK",
+      "name": "اسلواکی",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "UKR",
+        "POL",
+        "AUT",
+        "HUN",
+        "CZE"
+      ]
+    },
+    {
+      "id": "CZE",
+      "name": "جمهوری چک",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "POL",
+        "AUT",
+        "DEU",
+        "SVK"
+      ]
+    },
+    {
+      "id": "ERI",
+      "name": "اریتره",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "SDN",
+        "DJI",
+        "ETH"
+      ]
+    },
+    {
+      "id": "JPN",
+      "name": "ژاپن",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 45,
+      "army": 42,
+      "neighbors": []
+    },
+    {
+      "id": "PRY",
+      "name": "پاراگوئه",
+      "continent": "آمریکای جنوبی",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "ARG",
+        "BRA",
+        "BOL"
+      ]
+    },
+    {
+      "id": "YEM",
+      "name": "یمن",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "OMN",
+        "SAU"
+      ]
+    },
+    {
+      "id": "SAU",
+      "name": "عربستان",
+      "continent": "Asia",
+      "capital": "ریاض",
+      "income": 22,
+      "army": 85,
+      "neighbors": [
+        "IRQ"
+      ]
+    },
+    {
+      "id": "CYN",
+      "name": "جمهوری ترک قبرس شمالی",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": [
+        "CYP"
+      ]
+    },
+    {
+      "id": "CYP",
+      "name": "قبرس",
+      "continent": "آسیا",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": [
+        "CYN"
+      ]
+    },
+    {
+      "id": "MAR",
+      "name": "مراکش",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "SAH",
+        "DZA"
+      ]
+    },
+    {
+      "id": "EGY",
+      "name": "مصر",
+      "continent": "Africa",
+      "capital": "قاهره",
+      "income": 17,
+      "army": 90,
+      "neighbors": []
+    },
+    {
+      "id": "LBY",
+      "name": "لیبی",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "SDN",
+        "TCD",
+        "NER",
+        "TUN",
+        "DZA",
+        "EGY"
+      ]
+    },
+    {
+      "id": "ETH",
+      "name": "اتیوپی",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 37,
+      "neighbors": [
+        "SOM",
+        "KEN",
+        "SDN",
+        "ERI",
+        "SDS",
+        "DJI",
+        "SOL"
+      ]
+    },
+    {
+      "id": "DJI",
+      "name": "جیبوتی",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": [
+        "ERI",
+        "ETH",
+        "SOL"
+      ]
+    },
+    {
+      "id": "SOL",
+      "name": "سومالیلند",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "SOM",
+        "ETH",
+        "DJI"
+      ]
+    },
+    {
+      "id": "UGA",
+      "name": "اوگاندا",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "TZA",
+        "COD",
+        "KEN",
+        "RWA",
+        "SDS"
+      ]
+    },
+    {
+      "id": "RWA",
+      "name": "رواندا",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "TZA",
+        "COD",
+        "BDI",
+        "UGA"
+      ]
+    },
+    {
+      "id": "BIH",
+      "name": "بوسنی و هرزگوین",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "HRV",
+        "SRB",
+        "MNE"
+      ]
+    },
+    {
+      "id": "MKD",
+      "name": "مقدونیه شمالی",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "BGR",
+        "GRC",
+        "ALB",
+        "KOS",
+        "SRB"
+      ]
+    },
+    {
+      "id": "SRB",
+      "name": "صربستان",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "HUN",
+        "ROU",
+        "BGR",
+        "HRV",
+        "BIH",
+        "MKD",
+        "KOS",
+        "MNE"
+      ]
+    },
+    {
+      "id": "MNE",
+      "name": "مونتهنگرو",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": [
+        "ALB",
+        "HRV",
+        "BIH",
+        "SRB",
+        "KOS"
+      ]
+    },
+    {
+      "id": "KOS",
+      "name": "کوزووو",
+      "continent": "اروپا",
+      "capital": "—",
+      "income": 5,
+      "army": 20,
+      "neighbors": [
+        "ALB",
+        "MKD",
+        "SRB",
+        "MNE"
+      ]
+    },
+    {
+      "id": "TTO",
+      "name": "ترینیداد و توباگو",
+      "continent": "آمریکای شمالی",
+      "capital": "—",
+      "income": 5,
+      "army": 35,
+      "neighbors": []
+    },
+    {
+      "id": "SDS",
+      "name": "سودان جنوبی",
+      "continent": "آفریقا",
+      "capital": "—",
+      "income": 3,
+      "army": 20,
+      "neighbors": [
+        "COD",
+        "KEN",
+        "SDN",
+        "CAF",
+        "ETH",
+        "UGA"
+      ]
     }
   ]
 }
