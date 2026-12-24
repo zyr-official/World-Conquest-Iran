@@ -37,6 +37,9 @@ var gold_label: Label
 var manpower_label: Label
 var turn_label: Label
 var research_label: Label
+var income_label: Label
+var empire_progress_label: Label
+var empire_progress_bar: ProgressBar
 var info_label: Label
 var status_label: Label
 var rng := RandomNumberGenerator.new()
@@ -191,7 +194,7 @@ func _build_ui() -> void:
 	var map_frame := PanelContainer.new()
 	map_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
 	map_frame.anchor_left = 0.0
-	map_frame.anchor_top = 0.105
+	map_frame.anchor_top = 0.14
 	map_frame.anchor_right = 1.0
 	map_frame.anchor_bottom = 0.735
 	map_frame.offset_left = 5
@@ -209,7 +212,7 @@ func _build_ui() -> void:
 
 	var top := PanelContainer.new()
 	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top.anchor_bottom = 0.105
+	top.anchor_bottom = 0.14
 	top.offset_left = 5
 	top.offset_top = 5
 	top.offset_right = -5
@@ -240,11 +243,32 @@ func _build_ui() -> void:
 	var resources := HBoxContainer.new()
 	resources.add_theme_constant_override("separation", 4)
 	top_box.add_child(resources)
-	gold_label = _make_label(resources, "🪙 %d" % gold)
-	manpower_label = _make_label(resources, "👥 %d" % manpower)
-	turn_label = _make_label(resources, "نوبت %d" % turn)
+	gold_label = _make_label(resources, "▣ %d" % gold)
+	manpower_label = _make_label(resources, "♟ %d" % manpower)
+	turn_label = _make_label(resources, "#%d" % turn)
 	turn_label.add_theme_color_override("font_color", ACCENT)
-	research_label = _make_label(resources, "🔬 %d" % research_points)
+	research_label = _make_label(resources, "✦ %d" % research_points)
+	income_label = _make_label(resources, "+0 /s")
+	income_label.add_theme_color_override("font_color", Color("#9bd68b"))
+
+	var empire_row := HBoxContainer.new()
+	empire_row.add_theme_constant_override("separation", 7)
+	top_box.add_child(empire_row)
+	empire_progress_label = Label.new()
+	empire_progress_label.text = "LAND 0.0% / 50%"
+	empire_progress_label.add_theme_font_size_override("font_size", 10)
+	empire_progress_label.add_theme_color_override("font_color", Color("#f3d27c"))
+	empire_row.add_child(empire_progress_label)
+	empire_progress_bar = ProgressBar.new()
+	empire_progress_bar.min_value = 0
+	empire_progress_bar.max_value = 100
+	empire_progress_bar.value = 0
+	empire_progress_bar.show_percentage = false
+	empire_progress_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	empire_progress_bar.custom_minimum_size.y = 10
+	empire_progress_bar.add_theme_stylebox_override("background", _pixel_style(Color("#241b16")))
+	empire_progress_bar.add_theme_stylebox_override("fill", _pixel_style(Color("#d7a943")))
+	empire_row.add_child(empire_progress_bar)
 
 	var map_controls := HBoxContainer.new()
 	map_controls.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -264,7 +288,7 @@ func _build_ui() -> void:
 
 	var dock := PanelContainer.new()
 	dock.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	dock.anchor_top = 0.735
+	dock.anchor_top = 0.72
 	dock.anchor_bottom = 1.0
 	dock.offset_left = 5
 	dock.offset_top = 0
@@ -273,7 +297,7 @@ func _build_ui() -> void:
 	dock.add_theme_stylebox_override("panel", _style(Color("#17263a"), 0))
 	add_child(dock)
 	var dock_box := VBoxContainer.new()
-	dock_box.add_theme_constant_override("separation", 4)
+	dock_box.add_theme_constant_override("separation", 3)
 	dock.add_child(dock_box)
 
 	info_label = Label.new()
@@ -526,6 +550,13 @@ func _select_country(id: String) -> void:
 		int(country.get("level", 1))
 	]
 	_refresh()
+
+func _compact_number(value: int) -> String:
+	if value >= 1000000:
+		return "%.1fm" % (float(value) / 1000000.0)
+	if value >= 1000:
+		return "%.1fk" % (float(value) / 1000.0)
+	return str(value)
 
 func _format_population(value: int) -> String:
 	if value >= 1000000:
@@ -1628,10 +1659,23 @@ func _refresh() -> void:
 		var card: Button = building_card_buttons[building_key]
 		card.text = "%s\nسطح %d → %d\n%d طلا" % [str(BUILDING_NAMES.get(building_key, building_key)), current_level, mini(5, current_level + 1), next_cost]
 		card.disabled = current_level >= 5
-	gold_label.text = "طلا: %d" % gold
-	manpower_label.text = "نیروی انسانی: %d" % manpower
-	turn_label.text = "نوبت %d" % turn
-	research_label.text = "تحقیق: %d" % research_points
+	gold_label.text = "▣ %s" % _compact_number(gold)
+	manpower_label.text = "♟ %s" % _compact_number(manpower)
+	turn_label.text = "#%d" % turn
+	research_label.text = "✦ %d" % research_points
+	var owned_count := 0
+	var total_income := 0
+	for country in countries:
+		if int(country.get("owner", 1)) == 0:
+			owned_count += 1
+			total_income += int(country.get("income", 0))
+	var land_ratio := float(owned_count) / maxf(1.0, float(countries.size())) * 100.0
+	if income_label != null:
+		income_label.text = "+%s /s" % _compact_number(total_income)
+	if empire_progress_label != null:
+		empire_progress_label.text = "LAND %.1f%% / %d%%" % [land_ratio, int(victory_threshold * 100.0)]
+	if empire_progress_bar != null:
+		empire_progress_bar.value = land_ratio
 	if world_map != null:
 		world_map.set_campaign_state(countries, selected_id)
 		world_map.set_battles(active_battles)
