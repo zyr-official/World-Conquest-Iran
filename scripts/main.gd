@@ -1,6 +1,7 @@
 extends Control
 
-const BG := Color("#101827")
+const PIXEL_ART = preload("res://scripts/pixel_art.gd")
+const BG := Color("#17110f")
 const PANEL := Color("#1b2940")
 const ACCENT := Color("#e6b84f")
 const TEXT := Color("#f2f4f8")
@@ -183,7 +184,7 @@ func _start_historical_campaign(index: int) -> void:
 func _build_ui() -> void:
 	# Full-screen strategy layout: compact resource HUD, playable map, command dock.
 	var background := ColorRect.new()
-	background.color = Color("#101827")
+	background.color = Color("#17110f")
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
@@ -197,7 +198,7 @@ func _build_ui() -> void:
 	map_frame.offset_top = 2
 	map_frame.offset_right = -5
 	map_frame.offset_bottom = -2
-	map_frame.add_theme_stylebox_override("panel", _style(Color("#263f55"), 0))
+	map_frame.add_theme_stylebox_override("panel", _style(Color("#493323"), 0))
 	add_child(map_frame)
 
 	world_map = preload("res://scripts/world_map.gd").new()
@@ -213,7 +214,7 @@ func _build_ui() -> void:
 	top.offset_top = 5
 	top.offset_right = -5
 	top.offset_bottom = -2
-	top.add_theme_stylebox_override("panel", _style(Color("#17263a"), 0))
+	top.add_theme_stylebox_override("panel", _style(Color("#38271d"), 0))
 	add_child(top)
 	var top_box := VBoxContainer.new()
 	top_box.add_theme_constant_override("separation", 2)
@@ -453,9 +454,9 @@ func _add_action(parent: Control, caption: String, callback: Callable) -> void:
 	button.add_theme_font_size_override("font_size", 11)
 	button.add_theme_color_override("font_color", Color("#f4f0d8"))
 	button.add_theme_color_override("font_hover_color", Color("#ffffff"))
-	button.add_theme_stylebox_override("normal", _pixel_style(Color("#344b45")))
-	button.add_theme_stylebox_override("hover", _pixel_style(Color("#496b5b")))
-	button.add_theme_stylebox_override("pressed", _pixel_style(Color("#b58a3b")))
+	button.add_theme_stylebox_override("normal", _pixel_style(Color("#382a20")))
+	button.add_theme_stylebox_override("hover", _pixel_style(Color("#5b4630")))
+	button.add_theme_stylebox_override("pressed", _pixel_style(Color("#a47a39")))
 	button.add_theme_stylebox_override("focus", _pixel_style(Color("#496b5b")))
 	button.pressed.connect(callback)
 	parent.add_child(button)
@@ -680,14 +681,16 @@ func _add_building_card(parent: Control, building_key: String) -> void:
 	var icon := str(BUILDING_ICONS.get(building_key, "🏗️"))
 	var caption := "%s %s\nسطح %d → %d\n%d طلا" % [icon, str(BUILDING_NAMES.get(building_key, building_key)), level, mini(5, level + 1), next_cost]
 	var button := Button.new()
-	button.text = caption
-	button.custom_minimum_size = Vector2(0, 66)
+	button.text = caption.replace("🌾 ", "").replace("🏭 ", "").replace("💰 ", "").replace("🧪 ", "").replace("🏙️ ", "").replace("⚓ ", "").replace("🚢 ", "").replace("🪖 ", "").replace("🎖️ ", "").replace("🏰 ", "").replace("🚀 ", "").replace("🛡️ ", "").replace("📡 ", "").replace("💣 ", "")
+	button.icon = PIXEL_ART.building_icon(building_key)
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.custom_minimum_size = Vector2(0, 78)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size", 11)
 	button.add_theme_color_override("font_color", TEXT)
-	button.add_theme_stylebox_override("normal", _pixel_style(Color("#30251d")))
-	button.add_theme_stylebox_override("hover", _pixel_style(Color("#57402a")))
-	button.add_theme_stylebox_override("pressed", _pixel_style(Color("#8a642e")))
+	button.add_theme_stylebox_override("normal", _pixel_style(Color("#38251b")))
+	button.add_theme_stylebox_override("hover", _pixel_style(Color("#62442b")))
+	button.add_theme_stylebox_override("pressed", _pixel_style(Color("#9a7134")))
 	button.pressed.connect(func() -> void: _begin_building(building_key))
 	parent.add_child(button)
 	building_card_buttons[building_key] = button
@@ -1619,7 +1622,7 @@ func _refresh() -> void:
 		var current_level := int(selected_building_country.get(str(building_key) + "_level", 0)) if not selected_building_country.is_empty() else 0
 		var next_cost := int(BUILDING_COSTS.get(building_key, 999999)) * (current_level + 1)
 		var card: Button = building_card_buttons[building_key]
-		card.text = "%s %s\nسطح %d → %d\n%d طلا" % [str(BUILDING_ICONS.get(building_key, "🏗️")), str(BUILDING_NAMES.get(building_key, building_key)), current_level, mini(5, current_level + 1), next_cost]
+		card.text = "%s\nسطح %d → %d\n%d طلا" % [str(BUILDING_NAMES.get(building_key, building_key)), current_level, mini(5, current_level + 1), next_cost]
 		card.disabled = current_level >= 5
 	gold_label.text = "طلا: %d" % gold
 	manpower_label.text = "نیروی انسانی: %d" % manpower
