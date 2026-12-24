@@ -22,6 +22,7 @@ var features: Array = []
 var owners: Dictionary = {}
 var country_details: Dictionary = {}
 var active_battles: Array = []
+var capture_effects: Array[Dictionary] = []
 var selected_id := "IRN"
 var map_ready := false
 var view_min_lat := -58.0
@@ -88,6 +89,21 @@ func set_campaign_state(country_list: Array, current_selection: String) -> void:
 
 func set_battles(battles: Array) -> void:
 	active_battles = battles.duplicate(true)
+	queue_redraw()
+
+func show_capture_effect(country_id: String, successful: bool) -> void:
+	capture_effects.append({"country": country_id, "time": 0.0, "success": successful})
+	set_process(true)
+	queue_redraw()
+
+func _process(delta: float) -> void:
+	if capture_effects.is_empty():
+		set_process(false)
+		return
+	for effect in capture_effects:
+		effect["time"] = float(effect.get("time", 0.0)) + delta
+	while not capture_effects.is_empty() and float(capture_effects[0].get("time", 0.0)) >= 1.25:
+		capture_effects.pop_front()
 	queue_redraw()
 
 func _country_center(country_id: String) -> Vector2:
@@ -163,6 +179,7 @@ func _draw() -> void:
 	_draw_capital_markers()
 	_draw_building_markers()
 	_draw_battles()
+	_draw_capture_effects()
 	_draw_legend()
 
 func _draw_pixel_ocean() -> void:
@@ -358,6 +375,22 @@ func _draw_battles() -> void:
 		draw_string(ThemeDB.fallback_font, snapped_marker + Vector2(11, 3), force_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#fff2c7"))
 		draw_rect(Rect2(finish - Vector2(5, 5), Vector2(10, 10)), Color("#211b17"))
 		draw_rect(Rect2(finish - Vector2(3, 3), Vector2(6, 6)), route_color)
+
+func _draw_capture_effects() -> void:
+	for effect in capture_effects:
+		var center := _country_center(str(effect.get("country", "")))
+		if center == Vector2.ZERO:
+			continue
+		var progress := clampf(float(effect.get("time", 0.0)) / 1.25, 0.0, 1.0)
+		var radius := 8.0 + progress * 34.0
+		var color := Color("#f4d36f") if bool(effect.get("success", false)) else Color("#e36b59")
+		color.a = 1.0 - progress
+		for i in range(16):
+			var angle := TAU * float(i) / 16.0
+			var point := center + Vector2(cos(angle), sin(angle)) * radius
+			var snapped := Vector2(round(point.x / 4.0) * 4.0, round(point.y / 4.0) * 4.0)
+			draw_rect(Rect2(snapped - Vector2(2, 2), Vector2(4, 4)), color)
+		draw_rect(Rect2(center - Vector2(radius, radius), Vector2(radius * 2.0, radius * 2.0)), color, false, 2.0)
 
 func _draw_legend() -> void:
 	var y := size.y - 15.0
