@@ -20,7 +20,7 @@ var manpower_label: Label
 var turn_label: Label
 var info_label: Label
 var status_label: Label
-var rng := RandomNumberGenerator.new()
+var rng := RandomNumberGenerator.new()\nvar campaign_started := true
 
 func _ready() -> void:
 	rng.randomize()
@@ -130,7 +130,7 @@ func _build_ui() -> void:
 	_add_action(actions, "پایان نوبت", _end_turn)
 	_add_action(actions, "ذخیره بازی", _save_game)
 	_add_action(actions, "بارگذاری بازی", _load_game)
-	_add_action(actions, "راهنما", _show_help)
+	_add_action(actions, "شروع با کشور انتخاب‌شده", _start_with_selected_country)\n\t_add_action(actions, "راهنما", _show_help)
 
 	status_label = Label.new()
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -183,7 +183,7 @@ func _select_country(id: String) -> void:
 	var c := _country(id)
 	if c.is_empty():
 		return
-	var owner_name := "ایران" if int(c.owner) == 0 else "رقیب"
+	var owner_name := "بازیکن" if int(c.owner) == 0 else "رقیب"
 	info_label.text = "%s  |  پایتخت: %s\nکنترل: %s  |  نیرو: %d  |  درآمد هر نوبت: %d" % [c.name, c.capital, owner_name, int(c.troops), int(c.income)]
 	_refresh()
 
