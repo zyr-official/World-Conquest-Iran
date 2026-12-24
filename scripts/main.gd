@@ -18,6 +18,8 @@ const START_CEASEFIRE := 25.0
 
 const INDUSTRY_COST := 150
 const INDUSTRY_INCOME_GAIN := 5
+const BUNKER_COST := 120
+const BUNKER_DEFENSE := 20
 const ALLIANCE_TURNS := 4
 const PEACE_TURNS := 3
 
@@ -176,6 +178,7 @@ func _build_ui() -> void:
 	_add_action(actions, "توسعه اقتصاد • ۱۰۰ طلا", _upgrade_economy)
 	_add_action(actions, "تقویت دفاع • ۸۰ طلا", _fortify)
 	_add_action(actions, "ساخت کارخانه • ۱۵۰ طلا", _build_industry)
+	_add_action(actions, "ساخت پناهگاه • ۱۲۰ طلا", _build_bunker)
 	_add_action(actions, "اعزام ارتش به قلمرو انتخابی", _attack)
 	_add_action(actions, "اتحاد / لغو اتحاد", _toggle_alliance)
 	_add_action(actions, "پیمان صلح • ۳ نوبت", _offer_peace)
@@ -386,6 +389,20 @@ func _build_industry() -> void:
 	_set_status("کارخانه ساخته شد؛ درآمد این قلمرو در هر نوبت ۵ واحد افزایش یافت.")
 	_select_country(selected_id)
 
+
+func _build_bunker() -> void:
+	var country := _country(selected_id)
+	if country.is_empty() or int(country.get("owner", 1)) != 0:
+		_set_status("برای ساخت پناهگاه باید قلمرو خودت را انتخاب کنی.")
+		return
+	if gold < BUNKER_COST:
+		_set_status("برای ساخت پناهگاه ۱۲۰ طلا لازم داری.")
+		return
+	gold -= BUNKER_COST
+	country["bunker_level"] = int(country.get("bunker_level", 0)) + 1
+	_set_status("پناهگاه نظامی ساخته شد؛ قدرت دفاعی این کشور ۲۰ واحد افزایش یافت.")
+	_select_country(selected_id)
+
 func _toggle_alliance() -> void:
 	var country := _country(selected_id)
 	if country.is_empty() or int(country.get("owner", 1)) == 0:
@@ -487,7 +504,7 @@ func _update_battles() -> void:
 		var target := _country(str(battle.get("target", "")))
 		var source := _country(str(battle.get("source", "")))
 		var attacker_owner := int(battle.get("attacker_owner", 0))
-		if target.is_empty() or source.is_empty() or int(target.get("owner", 1)) == attacker_owner:
+		if target.is_empty() or source.is_empty() or int(target.get("owner", 1)) == attacker_owner or _is_protected(str(battle.get("target", ""))):
 			if not source.is_empty():
 				source["troops"] = int(source.get("troops", 0)) + int(battle.get("troops", 0))
 			active_battles.remove_at(i)
@@ -495,7 +512,7 @@ func _update_battles() -> void:
 		if float(battle.get("elapsed", 0.0)) < float(battle.get("duration", BATTLE_DURATION)):
 			continue
 		var attackers := int(battle.get("troops", 0))
-		var defenders := int(target.get("troops", 0))
+		var defenders := int(target.get("troops", 0)) + int(target.get("bunker_level", 0)) * BUNKER_DEFENSE
 		if attackers > defenders:
 			var survivors := max(5, attackers - int(ceil(float(defenders) * 0.65)))
 			target["owner"] = attacker_owner
