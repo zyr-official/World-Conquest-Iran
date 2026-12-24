@@ -312,13 +312,25 @@ func _draw_battles() -> void:
 		if start == Vector2.ZERO or finish == Vector2.ZERO:
 			continue
 		var attacker_owner := int(battle.get("attacker_owner", 0))
+		var is_naval := bool(battle.get("naval", false))
 		var route_color := Color("#f5d36b") if attacker_owner == 0 else Color("#ed806e")
-		_draw_pixel_route(start, finish, route_color)
+		if is_naval:
+			_draw_pixel_route(start, finish, Color("#78c6e8"))
+		else:
+			_draw_pixel_route(start, finish, route_color)
 		var progress := clampf(float(battle.get("elapsed", 0.0)) / maxf(0.1, float(battle.get("duration", 9.0))), 0.0, 1.0)
 		var marker := start.lerp(finish, progress)
 		var snapped_marker := Vector2(round(marker.x / 4.0) * 4.0, round(marker.y / 4.0) * 4.0)
-		draw_rect(Rect2(snapped_marker - Vector2(4, 4), Vector2(8, 8)), Color("#fff0a6"))
-		draw_rect(Rect2(snapped_marker - Vector2(2, 2), Vector2(4, 4)), route_color)
+		draw_rect(Rect2(snapped_marker - Vector2(9, 8), Vector2(18, 16)), Color("#171719"))
+		if is_naval:
+			draw_texture_rect(PIXEL_ART.naval_icon("warship"), Rect2(snapped_marker - Vector2(8, 8), Vector2(16, 16)), false)
+		else:
+			draw_texture_rect(PIXEL_ART.unit_icon("soldier"), Rect2(snapped_marker - Vector2(8, 8), Vector2(16, 16)), false)
+		draw_rect(Rect2(snapped_marker - Vector2(9, 8), Vector2(18, 16)), route_color, false, 1.0)
+		var force_text := str(int(battle.get("troops", 0)))
+		draw_string(ThemeDB.fallback_font, snapped_marker + Vector2(11, 3), force_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#fff2c7"))
+		draw_rect(Rect2(finish - Vector2(5, 5), Vector2(10, 10)), Color("#211b17"))
+		draw_rect(Rect2(finish - Vector2(3, 3), Vector2(6, 6)), route_color)
 
 func _draw_legend() -> void:
 	var y := size.y - 15.0
