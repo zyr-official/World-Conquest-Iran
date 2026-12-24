@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "note": "Historical-themed objectives use the current modern Natural Earth map. Authentic historical borders and era-specific assets remain future work.",
+  "campaigns": [
+    {
+      "id": "alexander",
+      "name": "اسکندر مقدونی",
+      "year": "۳۳۶ پیش از میلاد",
+      "player_start": "GRC",
+      "target_countries": [
+        "TUR",
+        "IRN",
+        "IND"
+      ],
+      "starting_gold": 230,
+      "starting_troops": 115,
+      "modifier": "short_truce",
+      "objective": "فتح ترکیه، ایران و هند"
+    },
+    {
+      "id": "rome",
+      "name": "ظهور امپراتوری روم",
+      "year": "۲۶۴ پیش از میلاد",
+      "player_start": "ITA",
+      "target_countries": [
+        "FRA",
+        "ESP",
+        "GRC",
+        "EGY"
+      ],
+      "starting_gold": 260,
+      "starting_troops": 125,
+      "modifier": "low_resources",
+      "objective": "فتح فرانسه، اسپانیا، یونان و مصر"
+    },
+    {
+      "id": "genghis",
+      "name": "چنگیزخان",
+      "year": "۱۲۰۶",
+      "player_start": "MNG",
+      "target_countries": [
+        "CHN",
+        "RUS",
+        "IRN"
+      ],
+      "starting_gold": 180,
+      "starting_troops": 150,
+      "modifier": "strong_enemies",
+      "objective": "فتح چین، روسیه و ایران"
+    },
+    {
+      "id": "constantinople",
+      "name": "سقوط قسطنطنیه",
+      "year": "۱۴۵۳",
+      "player_start": "TUR",
+      "target_countries": [
+        "GRC",
+        "BGR",
+        "EGY"
+      ],
+      "starting_gold": 210,
+      "starting_troops": 120,
+      "modifier": "short_truce",
+      "objective": "فتح یونان، بلغارستان و مصر"
+    },
+    {
+      "id": "new_world",
+      "name": "فتح دنیای جدید",
+      "year": "۱۵۱۹",
+      "player_start": "MEX",
+      "target_countries": [
+        "USA",
+        "PER"
+      ],
+      "starting_gold": 160,
+      "starting_troops": 95,
+      "modifier": "low_resources",
+      "objective": "فتح آمریکا و پرو"
+    },
+    {
+      "id": "british",
+      "name": "امپراتوری بریتانیا",
+      "year": "۱۷۰۷",
+      "player_start": "GBR",
+      "target_countries": [
+        "CAN",
+        "IND",
+        "EGY"
+      ],
+      "starting_gold": 320,
+      "starting_troops": 105,
+      "modifier": "short_truce",
+      "objective": "فتح کانادا، هند و مصر"
+    },
+    {
+      "id": "napoleon",
+      "name": "ناپلئون",
+      "year": "۱۸۰۵",
+      "player_start": "FRA",
+      "target_countries": [
+        "ESP",
+        "ITA",
+        "DEU",
+        "GBR"
+      ],
+      "starting_gold": 280,
+      "starting_troops": 140,
+      "modifier": "strong_enemies",
+      "objective": "فتح اسپانیا، ایتالیا، آلمان و بریتانیا"
+    }
+  ]
+}
