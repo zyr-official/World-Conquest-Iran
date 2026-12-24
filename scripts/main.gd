@@ -92,127 +92,174 @@ func _load_country_data() -> void:
 			countries.append(c)
 
 func _build_ui() -> void:
+	# Full-screen strategy layout: compact resource HUD, playable map, command dock.
 	var background := ColorRect.new()
-	background.color = BG
+	background.color = Color("#101827")
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
-	var scroll := ScrollContainer.new()
-	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	scroll.offset_left = 12
-	scroll.offset_top = 12
-	scroll.offset_right = -12
-	scroll.offset_bottom = -12
-	add_child(scroll)
-
-	var root := VBoxContainer.new()
-	root.custom_minimum_size.x = 380
-	root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	root.add_theme_constant_override("separation", 10)
-	scroll.add_child(root)
-
-	var header := Label.new()
-	header.text = "WORLD CONQUEST"
-	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	header.add_theme_font_size_override("font_size", 27)
-	header.add_theme_color_override("font_color", ACCENT)
-	header.add_theme_color_override("font_shadow_color", Color("#000000"))
-	header.add_theme_constant_override("shadow_offset_x", 2)
-	header.add_theme_constant_override("shadow_offset_y", 2)
-	root.add_child(header)
-
-	var subtitle := Label.new()
-	subtitle.text = "فرماندهی جهان • اقتصاد، ارتش و جنگ"
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_color_override("font_color", TEXT)
-	root.add_child(subtitle)
-
-	var resources := HBoxContainer.new()
-	root.add_child(resources)
-	gold_label = _make_label(resources, "طلا: ۱۸۰")
-	manpower_label = _make_label(resources, "نیروی انسانی: ۱۲۰")
-
-	turn_label = Label.new()
-	turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	turn_label.add_theme_color_override("font_color", ACCENT)
-	root.add_child(turn_label)
-
-	var map_panel := PanelContainer.new()
-	map_panel.add_theme_stylebox_override("panel", _style(PANEL, 14))
-	root.add_child(map_panel)
-	var map_box := VBoxContainer.new()
-	map_panel.add_child(map_box)
-	var map_hint := Label.new()
-	map_hint.text = "انتخاب کشور: ضربه بزن • جابه‌جایی: بکش"
-	map_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	map_hint.add_theme_color_override("font_color", TEXT)
-	map_box.add_child(map_hint)
+	var map_frame := PanelContainer.new()
+	map_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	map_frame.anchor_left = 0.0
+	map_frame.anchor_top = 0.105
+	map_frame.anchor_right = 1.0
+	map_frame.anchor_bottom = 0.735
+	map_frame.offset_left = 5
+	map_frame.offset_top = 2
+	map_frame.offset_right = -5
+	map_frame.offset_bottom = -2
+	map_frame.add_theme_stylebox_override("panel", _style(Color("#263f55"), 0))
+	add_child(map_frame)
 
 	world_map = preload("res://scripts/world_map.gd").new()
-	world_map.custom_minimum_size = Vector2(0, 310)
+	world_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	world_map.custom_minimum_size = Vector2(340, 300)
 	world_map.country_selected.connect(_on_map_country_selected)
-	map_box.add_child(world_map)
-	var map_controls := HBoxContainer.new()
-	map_controls.alignment = BoxContainer.ALIGNMENT_CENTER
-	map_box.add_child(map_controls)
-	_add_map_control(map_controls, "−", Callable(world_map, "zoom_out"))
-	_add_map_control(map_controls, "بازنشانی", Callable(world_map, "reset_view"))
-	_add_map_control(map_controls, "+", Callable(world_map, "zoom_in"))
-	world_map.set_campaign_state(countries, selected_id)
+	map_frame.add_child(world_map)
 
-	var info_panel := PanelContainer.new()
-	info_panel.add_theme_stylebox_override("panel", _style(PANEL, 12))
-	root.add_child(info_panel)
+	var top := PanelContainer.new()
+	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	top.anchor_bottom = 0.105
+	top.offset_left = 5
+	top.offset_top = 5
+	top.offset_right = -5
+	top.offset_bottom = -2
+	top.add_theme_stylebox_override("panel", _style(Color("#17263a"), 0))
+	add_child(top)
+	var top_box := VBoxContainer.new()
+	top_box.add_theme_constant_override("separation", 2)
+	top.add_child(top_box)
+
+	var title_row := HBoxContainer.new()
+	title_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	top_box.add_child(title_row)
+	var title := Label.new()
+	title.text = "WORLD CONQUEST"
+	title.add_theme_font_size_override("font_size", 17)
+	title.add_theme_color_override("font_color", ACCENT)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_row.add_child(title)
+	var pause_button := Button.new()
+	pause_button.text = "Ⅱ"
+	pause_button.custom_minimum_size = Vector2(38, 30)
+	pause_button.pressed.connect(func() -> void: get_tree().paused = not get_tree().paused)
+	title_row.add_child(pause_button)
+
+	var resources := HBoxContainer.new()
+	resources.add_theme_constant_override("separation", 4)
+	top_box.add_child(resources)
+	gold_label = _make_label(resources, "🪙 %d" % gold)
+	manpower_label = _make_label(resources, "👥 %d" % manpower)
+	turn_label = _make_label(resources, "نوبت %d" % turn)
+	turn_label.add_theme_color_override("font_color", ACCENT)
+
+	var map_controls := HBoxContainer.new()
+	map_controls.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	map_controls.anchor_left = 1.0
+	map_controls.anchor_right = 1.0
+	map_controls.anchor_top = 0.12
+	map_controls.anchor_bottom = 0.12
+	map_controls.offset_left = -142
+	map_controls.offset_top = 8
+	map_controls.offset_right = -8
+	map_controls.offset_bottom = 48
+	map_controls.alignment = BoxContainer.ALIGNMENT_END
+	add_child(map_controls)
+	_add_map_control(map_controls, "−", Callable(world_map, "zoom_out"))
+	_add_map_control(map_controls, "+", Callable(world_map, "zoom_in"))
+	_add_map_control(map_controls, "⌖", Callable(world_map, "reset_view"))
+
+	var dock := PanelContainer.new()
+	dock.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	dock.anchor_top = 0.735
+	dock.anchor_bottom = 1.0
+	dock.offset_left = 5
+	dock.offset_top = 0
+	dock.offset_right = -5
+	dock.offset_bottom = -5
+	dock.add_theme_stylebox_override("panel", _style(Color("#17263a"), 0))
+	add_child(dock)
+	var dock_box := VBoxContainer.new()
+	dock_box.add_theme_constant_override("separation", 4)
+	dock.add_child(dock_box)
+
 	info_label = Label.new()
 	info_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info_label.add_theme_font_size_override("font_size", 12)
 	info_label.add_theme_color_override("font_color", TEXT)
-	info_panel.add_child(info_label)
+	dock_box.add_child(info_label)
 
-	var actions := GridContainer.new()
-	actions.columns = 2
-	actions.add_theme_constant_override("h_separation", 7)
-	actions.add_theme_constant_override("v_separation", 7)
-	root.add_child(actions)
-	_add_action(actions, "استخدام ۱۰ سرباز • ۵۰ طلا", _recruit)
-	_add_action(actions, "توسعه اقتصاد • ۱۰۰ طلا", _upgrade_economy)
-	_add_action(actions, "تقویت دفاع • ۸۰ طلا", _fortify)
-	_add_action(actions, "ساخت کارخانه • ۱۵۰ طلا", _build_industry)
-	_add_action(actions, "ساخت پناهگاه • ۱۲۰ طلا", _build_bunker)
-	_add_action(actions, "اعزام ارتش به قلمرو انتخابی", _attack)
-	_add_action(actions, "اتحاد / لغو اتحاد", _toggle_alliance)
-	_add_action(actions, "پیمان صلح • ۳ نوبت", _offer_peace)
 	var force_caption := Label.new()
-	force_caption.text = "درصد نیروی اعزامی: ۶۵٪"
+	force_caption.text = "نیروی اعزامی: ۶۵٪"
 	force_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	force_caption.add_theme_color_override("font_color", TEXT)
-	root.add_child(force_caption)
+	force_caption.add_theme_font_size_override("font_size", 11)
+	force_caption.add_theme_color_override("font_color", ACCENT)
+	dock_box.add_child(force_caption)
 	attack_force_slider = HSlider.new()
 	attack_force_slider.min_value = 0.2
 	attack_force_slider.max_value = 0.9
 	attack_force_slider.step = 0.05
 	attack_force_slider.value = attack_force_ratio
+	attack_force_slider.custom_minimum_size.y = 18
 	attack_force_slider.value_changed.connect(func(value: float) -> void:
 		attack_force_ratio = value
-		force_caption.text = "درصد نیروی اعزامی: %d%%" % int(round(value * 100.0))
+		force_caption.text = "نیروی اعزامی: %d%%" % int(round(value * 100.0))
 	)
-	root.add_child(attack_force_slider)
+	dock_box.add_child(attack_force_slider)
+
+	var tabs := TabContainer.new()
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.add_theme_font_size_override("font_size", 11)
+	dock_box.add_child(tabs)
+
+	var economy_tab := GridContainer.new()
+	economy_tab.name = "اقتصاد"
+	economy_tab.columns = 3
+	tabs.add_child(economy_tab)
+	_add_action(economy_tab, "استخدام\n۵۰🪙", _recruit)
+	_add_action(economy_tab, "توسعه\n۱۰۰🪙", _upgrade_economy)
+	_add_action(economy_tab, "کارخانه\n۱۵۰🪙", _build_industry)
+
+	var military_tab := GridContainer.new()
+	military_tab.name = "ارتش"
+	military_tab.columns = 3
+	tabs.add_child(military_tab)
+	_add_action(military_tab, "تقویت دفاع\n۸۰🪙", _fortify)
+	_add_action(military_tab, "پناهگاه\n۱۲۰🪙", _build_bunker)
+	_add_action(military_tab, "اعلان جنگ", _attack)
+
+	var diplomacy_tab := GridContainer.new()
+	diplomacy_tab.name = "دیپلماسی"
+	diplomacy_tab.columns = 3
+	tabs.add_child(diplomacy_tab)
+	_add_action(diplomacy_tab, "اتحاد", _toggle_alliance)
+	_add_action(diplomacy_tab, "پیمان صلح", _offer_peace)
+	_add_action(diplomacy_tab, "پایان نوبت", _end_turn)
+
+	var system_tab := GridContainer.new()
+	system_tab.name = "بازی"
+	system_tab.columns = 3
+	tabs.add_child(system_tab)
+	_add_action(system_tab, "ذخیره", _save_game)
+	_add_action(system_tab, "بارگذاری", _load_game)
+	_add_action(system_tab, "انتخاب کشور", _start_with_selected_country)
+
 	battle_label = Label.new()
 	battle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	battle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	battle_label.add_theme_font_size_override("font_size", 10)
 	battle_label.add_theme_color_override("font_color", ACCENT)
-	root.add_child(battle_label)
-	_add_action(actions, "پایان نوبت", _end_turn)
-	_add_action(actions, "ذخیره بازی", _save_game)
-	_add_action(actions, "بارگذاری بازی", _load_game)
-	_add_action(actions, "شروع با کشور انتخاب‌شده", _start_with_selected_country)
-	_add_action(actions, "راهنما", _show_help)
+	dock_box.add_child(battle_label)
 
 	status_label = Label.new()
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status_label.add_theme_color_override("font_color", ACCENT)
-	root.add_child(status_label)
+	status_label.add_theme_font_size_override("font_size", 10)
+	status_label.add_theme_color_override("font_color", Color("#f1d18a"))
+	dock_box.add_child(status_label)
+	world_map.set_campaign_state(countries, selected_id)
 
 func _add_map_control(parent: Control, caption: String, callback: Callable) -> void:
 	var button := Button.new()
