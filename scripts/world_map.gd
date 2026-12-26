@@ -101,10 +101,63 @@ func _has_animated_details() -> bool:
 			return true
 	return false
 
-func show_capture_effect(country_id: String, successful: bool) -> void:
-	capture_effects.append({"country": country_id, "time": 0.0, "success": successful})
+func show_capture_effect(country_id: String, successful: bool, source_id: String = "", new_owner: int = -1) -> void:
+	var previous_owner := int(owners.get(country_id, 1))
+	var origin := _country_center(source_id) if not source_id.is_empty() else _country_center(country_id)
+	capture_effects.append({
+		"country": country_id,
+		"time": 0.0,
+		"success": successful,
+		"from_owner": previous_owner,
+		"to_owner": new_owner if new_owner >= 0 else 1 - previous_owner,
+		"origin": origin
+	})
 	set_process(true)
 	queue_redraw()
+
+func _capture_transition_for(country_id: String) -> Dictionary:
+	for i in range(capture_effects.size() - 1, -1, -1):
+		var effect: Dictionary = capture_effects[i]
+		if str(effect.get("country", "")) == country_id and bool(effect.get("success", false)):
+			return effect
+	return {}
+
+func _draw_capture_terrain_transition(polygon: PackedVector2Array, country_id: String, effect: Dictionary) -> void:
+	if polygon.size() < 3:
+		return
+	var progress := clampf(float(effect.get("time", 0.0)) / 1.25, 0.0, 1.0)
+	var origin: Vector2 = effect.get("origin", _country_center(country_id))
+	var destination := _country_center(country_id)
+	var direction := destination - origin
+	if direction.length_squared() < 1.0:
+		direction = Vector2.RIGHT
+	var direction_length_squared := maxf(1.0, direction.length_squared())
+	var new_owner := int(effect.get("to_owner", 0))
+	var new_color := OWN if new_owner == 0 else ENEMY if new_owner == 1 else LAND
+	var bounds := Rect2(polygon[0], Vector2.ZERO)
+	for point in polygon:
+		bounds = bounds.expand(point)
+	var start_x := maxi(0, int(floor(bounds.position.x / TERRAIN_TILE)))
+	var end_x := mini(int(ceil(size.x / TERRAIN_TILE)), int(ceil(bounds.end.x / TERRAIN_TILE)))
+	var start_y := maxi(0, int(floor(bounds.position.y / TERRAIN_TILE)))
+	var end_y := mini(int(ceil(size.y / TERRAIN_TILE)), int(ceil(bounds.end.y / TERRAIN_TILE)))
+	var country_seed := absi(country_id.hash())
+	for gy in range(start_y, end_y):
+		for gx in range(start_x, end_x):
+			var tile_origin := Vector2(gx, gy) * TERRAIN_TILE
+			var center := tile_origin + Vector2(TERRAIN_TILE * 0.5, TERRAIN_TILE * 0.5)
+			if not Geometry2D.is_point_in_polygon(center, polygon):
+				continue
+			var advance := clampf((center - origin).dot(direction) / direction_length_squared, 0.0, 1.0)
+			if advance > progress:
+				continue
+			var variation := absi(country_seed + gx * 92821 + gy * 68917) % 9
+			var tile_color := new_color
+			if variation <= 2:
+				tile_color = new_color.lightened(0.10)
+			elif variation >= 7:
+				tile_color = new_color.darkened(0.10)
+			draw_rect(Rect2(tile_origin, Vector2(TERRAIN_TILE, TERRAIN_TILE)), tile_color)
 
 func _process(delta: float) -> void:
 	for effect in capture_effects:
@@ -160,6 +213,7 @@ func _draw() -> void:
 	for feature in features:
 		var id := str(feature.get("id", ""))
 		var owner := int(owners.get(id, -1))
+		var transition: Dictionary = _capture_transition_for(id)
 		var fill := LAND
 		if owner == 0:
 			fill = OWN
@@ -167,7 +221,10 @@ func _draw() -> void:
 			fill = ENEMY
 		if bool(country_details.get(id, {}).get("ruins", false)):
 			fill = Color("#777b83")
-		if id == selected_id:
+		if not transition.is_empty() and bool(transition.get("success", false)):
+			var previous_owner := int(transition.get("from_owner", 1))
+			fill = OWN if previous_owner == 0 else ENEMY if previous_owner == 1 else LAND
+		elif id == selected_id:
 			fill = SELECTED
 		for ring in feature.get("rings", []):
 			var points := PackedVector2Array()
@@ -184,6 +241,8 @@ func _draw() -> void:
 				continue
 			draw_colored_polygon(points, fill)
 			_draw_pixel_terrain(points, fill, id)
+			if not transition.is_empty() and bool(transition.get("success", false)):
+				_draw_capture_terrain_transition(points, id, transition)
 			draw_polyline(points, Color("#17231f"), 5.0, false)
 			var owner_edge := Color("#a5d982") if owner == 0 else Color("#e58a72") if owner == 1 else Color("#c8bd8c")
 			draw_polyline(points, owner_edge, 2.0, false)
@@ -441,15 +500,8 @@ func _draw_battles() -> void:
 			if artillery_count > 0:
 				_draw_artillery_salvo(start, finish, progress, artillery_count)
 		var snapped_marker := Vector2(round(marker.x / 4.0) * 4.0, round(marker.y / 4.0) * 4.0)
-		draw_rect(Rect2(snapped_marker - Vector2(9, 8), Vector2(18, 16)), Color("#171719"))
-		var sprite_frame := int(float(battle.get("elapsed", 0.0)) * 6.0) % 2
-		if is_naval:
-			draw_texture_rect(PIXEL_ART.naval_frame("warship", sprite_frame), Rect2(snapped_marker - Vector2(9, 9), Vector2(18, 18)), false)
-		else:
-			var battle_units: Dictionary = battle.get("units", {})
-			var moving_kind := "tank" if int(battle_units.get("tank", 0)) > 0 else "soldier"
-			draw_texture_rect(PIXEL_ART.unit_frame(moving_kind, sprite_frame), Rect2(snapped_marker - Vector2(9, 9), Vector2(18, 18)), false)
-		draw_rect(Rect2(snapped_marker - Vector2(9, 8), Vector2(18, 16)), route_color, false, 1.0)
+		var sprite_frame := int(Time.get_ticks_msec() / 170) % 2
+		_draw_troop_convoy(start, finish, progress, battle, is_naval, route_color, sprite_frame)
 		var force_text := str(int(battle.get("troops", 0)))
 		draw_string(ThemeDB.fallback_font, snapped_marker + Vector2(11, 3), force_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#fff2c7"))
 		draw_rect(Rect2(finish - Vector2(5, 5), Vector2(10, 10)), Color("#211b17"))
@@ -464,6 +516,33 @@ func _draw_battles() -> void:
 				var spark_pos := finish + Vector2(cos(spark_angle), sin(spark_angle)) * impact_radius
 				var spark_pixel := Vector2(round(spark_pos.x / 4.0) * 4.0, round(spark_pos.y / 4.0) * 4.0)
 				draw_rect(Rect2(spark_pixel - Vector2(2, 2), Vector2(4, 4)), impact_color)
+
+func _draw_troop_convoy(start: Vector2, finish: Vector2, progress: float, battle: Dictionary, is_naval: bool, route_color: Color, sprite_frame: int) -> void:
+	var direction := finish - start
+	if direction.length_squared() < 1.0:
+		return
+	var forward := direction.normalized()
+	var side := Vector2(-forward.y, forward.x)
+	var troops := maxi(1, int(battle.get("troops", 1)))
+	var count := 3 if is_naval else clampi(int(ceil(sqrt(float(troops) / 8.0))), 3, 9)
+	var units: Dictionary = battle.get("units", {})
+	var moving_kind := "tank" if int(units.get("tank", 0)) > 0 else "soldier"
+	for index in range(count):
+		var row := int(index / 3)
+		var column := (index % 3) - 1
+		var lag := float(row) * 0.035 + float(absi(column)) * 0.012
+		var unit_progress := clampf(progress - lag, 0.0, 1.0)
+		var lateral_offset := float(column) * (8.0 if is_naval else 10.0)
+		var trail_offset := float(row) * (7.0 if is_naval else 9.0)
+		var position := start.lerp(finish, unit_progress) + side * lateral_offset - forward * trail_offset
+		var snapped := Vector2(round(position.x / 4.0) * 4.0, round(position.y / 4.0) * 4.0)
+		var unit_size := 18.0 if index == 0 else 13.0
+		draw_rect(Rect2(snapped - Vector2(unit_size * 0.5 + 1.0, unit_size * 0.5), Vector2(unit_size + 2.0, unit_size)), Color("#171719"))
+		if is_naval:
+			draw_texture_rect(PIXEL_ART.naval_frame("warship", (sprite_frame + index) % 2), Rect2(snapped - Vector2(unit_size * 0.5, unit_size * 0.5), Vector2(unit_size, unit_size)), false)
+		else:
+			draw_texture_rect(PIXEL_ART.unit_frame(moving_kind, (sprite_frame + index) % 2), Rect2(snapped - Vector2(unit_size * 0.5, unit_size * 0.5), Vector2(unit_size, unit_size)), false)
+		draw_rect(Rect2(snapped - Vector2(unit_size * 0.5 + 1.0, unit_size * 0.5), Vector2(unit_size + 2.0, unit_size)), route_color, false, 1.0)
 
 func _draw_artillery_salvo(start: Vector2, finish: Vector2, progress: float, artillery_count: int) -> void:
 	var distance := start.distance_to(finish)
