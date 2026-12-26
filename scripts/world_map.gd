@@ -104,14 +104,16 @@ func _has_animated_details() -> bool:
 func show_capture_effect(country_id: String, successful: bool, source_id: String = "", new_owner: int = -1) -> void:
 	var previous_owner := int(owners.get(country_id, 1))
 	var origin := _country_center(source_id) if not source_id.is_empty() else _country_center(country_id)
-	capture_effects.append({
+	var effect := {
 		"country": country_id,
 		"time": 0.0,
 		"success": successful,
 		"from_owner": previous_owner,
 		"to_owner": new_owner if new_owner >= 0 else 1 - previous_owner,
-		"origin": origin
-	})
+		"origin": origin,
+		"tiles": _build_capture_tiles(country_id, origin, new_owner if new_owner >= 0 else 1 - previous_owner) if successful else []
+	}
+	capture_effects.append(effect)
 	set_process(true)
 	queue_redraw()
 
@@ -122,18 +124,23 @@ func _capture_transition_for(country_id: String) -> Dictionary:
 			return effect
 	return {}
 
-func _draw_capture_terrain_transition(polygon: PackedVector2Array, country_id: String, effect: Dictionary) -> void:
+func _build_capture_tiles(country_id: String, origin: Vector2, new_owner: int) -> Array:
+	var feature_data: Dictionary = {}
+	for feature in features:
+		if str(feature.get("id", "")) == country_id:
+			feature_data = feature
+			break
+	if feature_data.is_empty():
+		return []
+	var rings: Array = feature_data.get("rings", [])
+	if rings.is_empty() or not rings[0] is Array:
+		return []
+	var polygon := PackedVector2Array()
+	for coordinate in rings[0]:
+		if coordinate is Array and coordinate.size() >= 2:
+			polygon.append(_project(float(coordinate[0]), float(coordinate[1])))
 	if polygon.size() < 3:
-		return
-	var progress := clampf(float(effect.get("time", 0.0)) / 1.25, 0.0, 1.0)
-	var origin: Vector2 = effect.get("origin", _country_center(country_id))
-	var destination := _country_center(country_id)
-	var direction := destination - origin
-	if direction.length_squared() < 1.0:
-		direction = Vector2.RIGHT
-	var direction_length_squared := maxf(1.0, direction.length_squared())
-	var new_owner := int(effect.get("to_owner", 0))
-	var new_color := OWN if new_owner == 0 else ENEMY if new_owner == 1 else LAND
+		return []
 	var bounds := Rect2(polygon[0], Vector2.ZERO)
 	for point in polygon:
 		bounds = bounds.expand(point)
@@ -141,7 +148,13 @@ func _draw_capture_terrain_transition(polygon: PackedVector2Array, country_id: S
 	var end_x := mini(int(ceil(size.x / TERRAIN_TILE)), int(ceil(bounds.end.x / TERRAIN_TILE)))
 	var start_y := maxi(0, int(floor(bounds.position.y / TERRAIN_TILE)))
 	var end_y := mini(int(ceil(size.y / TERRAIN_TILE)), int(ceil(bounds.end.y / TERRAIN_TILE)))
+	var direction := _country_center(country_id) - origin
+	if direction.length_squared() < 1.0:
+		direction = Vector2.RIGHT
+	var direction_length_squared := maxf(1.0, direction.length_squared())
+	var new_color := OWN if new_owner == 0 else ENEMY if new_owner == 1 else LAND
 	var country_seed := absi(country_id.hash())
+	var tiles: Array = []
 	for gy in range(start_y, end_y):
 		for gx in range(start_x, end_x):
 			var tile_origin := Vector2(gx, gy) * TERRAIN_TILE
@@ -149,15 +162,20 @@ func _draw_capture_terrain_transition(polygon: PackedVector2Array, country_id: S
 			if not Geometry2D.is_point_in_polygon(center, polygon):
 				continue
 			var advance := clampf((center - origin).dot(direction) / direction_length_squared, 0.0, 1.0)
-			if advance > progress:
-				continue
 			var variation := absi(country_seed + gx * 92821 + gy * 68917) % 9
 			var tile_color := new_color
 			if variation <= 2:
 				tile_color = new_color.lightened(0.10)
 			elif variation >= 7:
 				tile_color = new_color.darkened(0.10)
-			draw_rect(Rect2(tile_origin, Vector2(TERRAIN_TILE, TERRAIN_TILE)), tile_color)
+			tiles.append({"rect": Rect2(tile_origin, Vector2(TERRAIN_TILE, TERRAIN_TILE)), "advance": advance, "color": tile_color})
+	return tiles
+
+func _draw_capture_terrain_transition(effect: Dictionary) -> void:
+	var progress := clampf(float(effect.get("time", 0.0)) / 1.25, 0.0, 1.0)
+	for tile in effect.get("tiles", []):
+		if float(tile.get("advance", 0.0)) <= progress:
+			draw_rect(tile.get("rect", Rect2()), tile.get("color", OWN))
 
 func _process(delta: float) -> void:
 	for effect in capture_effects:
@@ -242,7 +260,7 @@ func _draw() -> void:
 			draw_colored_polygon(points, fill)
 			_draw_pixel_terrain(points, fill, id)
 			if not transition.is_empty() and bool(transition.get("success", false)):
-				_draw_capture_terrain_transition(points, id, transition)
+				_draw_capture_terrain_transition(transition)
 			draw_polyline(points, Color("#17231f"), 5.0, false)
 			var owner_edge := Color("#a5d982") if owner == 0 else Color("#e58a72") if owner == 1 else Color("#c8bd8c")
 			draw_polyline(points, owner_edge, 2.0, false)
