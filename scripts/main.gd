@@ -1422,7 +1422,7 @@ func _update_battles() -> void:
 		var defenders := int(target.get("troops", 0)) + _unit_power(target) + int(target.get("bunker_level", 0)) * BUNKER_DEFENSE + int(target.get("fortress_level", 0)) * 12 + technology_level * 2 + int(research_levels.get("defense", 0)) * 6
 		if attack_power > defenders:
 			if world_map != null:
-				world_map.show_capture_effect(str(battle.get("target", "")), true)
+				world_map.show_capture_effect(str(battle.get("target", "")), true, str(battle.get("source", "")), attacker_owner)
 			var survivors := maxi(5, attack_power - int(ceil(float(defenders) * 0.65)) + technology_level * 2)
 			target["owner"] = attacker_owner
 			target["troops"] = survivors
